@@ -1,6 +1,9 @@
 (function () {
   var csrf;
   var message = document.getElementById("adminMessage");
+  var usersById = {};
+  var editingUserId = null;
+  var resettingUserId = null;
   function api(method, url, body) {
     var headers = {};
     if (body) headers["Content-Type"] = "application/json";
@@ -22,6 +25,8 @@
   }
   function load() {
     return Promise.all([api("GET", "/api/admin/pharmacies"), api("GET", "/api/admin/users")]).then(function (result) {
+      usersById = {};
+      result[1].forEach(function (user) { usersById[user.id] = user; });
       var select = document.getElementById("userPharmacy");
       var previous = select.value;
       select.innerHTML = '<option value="">Selecione uma farmácia</option>' + result[0].map(function (p) {
@@ -32,9 +37,12 @@
         return '<div class="admin-list-row"><b>' + escapeHtml(p.name) + '</b></div>';
       }).join("") : '<p class="muted">Nenhuma farmácia cadastrada.</p>';
       document.getElementById("userList").innerHTML = result[1].length ? result[1].map(function (u) {
-        var role = u.role === "SYSTEM_ADMIN" ? "Administrador do sistema" : (u.role === "PHARMACY_ADMIN" ? "Administrador da farmácia" : "Usuário da farmácia");
-        return '<div class="admin-list-row"><b>' + escapeHtml(u.name) + '</b><span>' + escapeHtml(u.email) + '</span><small>' + escapeHtml(u.pharmacyName || "Sistema") + ' · ' + role + '</small></div>';
-      }).join("") : '<p class="muted">Nenhum usuário cadastrado.</p>';
+        var role = u.role === "SYSTEM_ADMIN" ? "Administrador do sistema" : (u.role === "PHARMACY_ADMIN" ? "Administrador da farmacia" : "Usuario da farmacia");
+        var actions = '<div class="admin-row-actions">' +
+          (u.role === "SYSTEM_ADMIN" ? "" : '<button type="button" data-action="edit" data-user-id="' + u.id + '">Editar</button>') +
+          '<button type="button" data-action="reset" data-user-id="' + u.id + '">Redefinir senha</button></div>';
+        return '<div class="admin-list-row"><b>' + escapeHtml(u.name) + '</b><span>' + escapeHtml(u.email) + '</span><small>' + escapeHtml(u.pharmacyName || "Sistema") + ' &middot; ' + role + ' &middot; ' + (u.enabled ? "Ativo" : "Desativado") + '</small>' + actions + '</div>';
+      }).join("") : '<p class="muted">Nenhum usuario cadastrado.</p>';
     });
   }
   function escapeHtml(value) {
@@ -47,14 +55,94 @@
       event.target.reset(); notify("Farmácia cadastrada."); return load();
     }).catch(function (error) { notify(error.message, true); });
   });
+  function cancelUserEdit() {
+    editingUserId = null;
+    var form = document.getElementById("userForm");
+    form.reset();
+    document.getElementById("createPasswordFields").hidden = false;
+    document.getElementById("userPassword").required = true;
+    document.getElementById("userEnabledFields").hidden = true;
+    document.getElementById("userSubmit").textContent = "Criar usuario";
+    document.getElementById("cancelUserEdit").hidden = true;
+  }
+  function beginUserEdit(user) {
+    editingUserId = user.id;
+    var form = document.getElementById("userForm");
+    form.elements.namedItem("name").value = user.name;
+    form.elements.namedItem("email").value = user.email;
+    form.elements.namedItem("pharmacyId").value = user.pharmacyId;
+    form.elements.namedItem("role").value = user.role;
+    document.getElementById("userEnabled").value = String(user.enabled);
+    document.getElementById("createPasswordFields").hidden = true;
+    document.getElementById("userPassword").required = false;
+    document.getElementById("userEnabledFields").hidden = false;
+    document.getElementById("userSubmit").textContent = "Salvar alteracoes";
+    document.getElementById("cancelUserEdit").hidden = false;
+    form.scrollIntoView({ behavior: "smooth", block: "center" });
+    form.elements.namedItem("name").focus();
+  }
+  function closeResetPanel() {
+    var panel = document.getElementById("resetPasswordPanel");
+    panel.hidden = true;
+    panel.classList.remove("is-active");
+    document.body.classList.remove("form-open");
+    document.getElementById("resetPasswordForm").reset();
+    resettingUserId = null;
+  }
   document.getElementById("userForm").addEventListener("submit", function (event) {
     event.preventDefault();
     var form = event.target;
-    var data = { name: form.name.value.trim(), email: form.email.value.trim(), password: form.password.value,
-      pharmacyId: form.pharmacyId.value, role: form.role.value };
-    api("POST", "/api/admin/users", data).then(function () {
-      form.reset(); notify("Usuário criado. Passe a senha inicial à pessoa por um canal seguro."); return load();
+    var data = {
+      name: form.elements.namedItem("name").value.trim(),
+      email: form.elements.namedItem("email").value.trim(),
+      pharmacyId: form.elements.namedItem("pharmacyId").value,
+      role: form.elements.namedItem("role").value
+    };
+    var request;
+    if (editingUserId) {
+      data.enabled = document.getElementById("userEnabled").value === "true";
+      request = api("PUT", "/api/admin/users/" + editingUserId, data);
+    } else {
+      data.password = document.getElementById("userPassword").value;
+      request = api("POST", "/api/admin/users", data);
+    }
+    request.then(function () {
+      var wasEditing = !!editingUserId;
+      cancelUserEdit();
+      notify(wasEditing ? "Usuario atualizado." : "Usuario criado. Passe a senha inicial por um canal seguro.");
+      return load();
     }).catch(function (error) { notify(error.message, true); });
+  });
+  document.getElementById("cancelUserEdit").addEventListener("click", cancelUserEdit);
+  document.getElementById("userList").addEventListener("click", function (event) {
+    var button = event.target.closest("button[data-action]");
+    if (!button) return;
+    var user = usersById[button.getAttribute("data-user-id")];
+    if (!user) return;
+    if (button.getAttribute("data-action") === "edit") {
+      beginUserEdit(user);
+      return;
+    }
+    resettingUserId = user.id;
+    document.getElementById("resetUserName").textContent = user.name;
+    var panel = document.getElementById("resetPasswordPanel");
+    panel.hidden = false;
+    panel.classList.add("is-active");
+    document.body.classList.add("form-open");
+    document.getElementById("resetPassword").focus();
+  });
+  document.getElementById("cancelPasswordReset").addEventListener("click", closeResetPanel);
+  document.getElementById("resetPasswordForm").addEventListener("submit", function (event) {
+    event.preventDefault();
+    if (!resettingUserId) return;
+    var password = document.getElementById("resetPassword").value;
+    api("POST", "/api/admin/users/" + resettingUserId + "/reset-password", { password: password }).then(function () {
+      closeResetPanel();
+      notify("Senha redefinida com sucesso.");
+    }).catch(function (error) { notify(error.message, true); });
+  });
+  document.addEventListener("keydown", function (event) {
+    if (event.key === "Escape" && resettingUserId) closeResetPanel();
   });
   document.getElementById("logoutButton").addEventListener("click", function () {
     var form = document.createElement("form");

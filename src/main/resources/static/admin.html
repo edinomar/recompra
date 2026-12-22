@@ -34,18 +34,35 @@
           <input id="userName" name="name" maxlength="120" required>
           <label for="userEmail">E-mail de acesso</label>
           <input id="userEmail" name="email" type="email" maxlength="254" autocomplete="off" required>
+          <div id="createPasswordFields">
           <label for="userPassword">Senha inicial <small>(mínimo de 12 caracteres)</small></label>
           <input id="userPassword" name="password" type="password" minlength="12" maxlength="72" autocomplete="new-password" required>
+          </div>
           <label for="userPharmacy">Farmácia</label>
           <select id="userPharmacy" name="pharmacyId" required><option value="">Cadastre ou selecione uma farmácia</option></select>
           <label for="userRole">Perfil</label>
           <select id="userRole" name="role"><option value="PHARMACY_ADMIN">Administrador da farmácia</option><option value="PHARMACY_USER">Usuário da farmácia</option></select>
-          <button type="submit" class="p">Criar usuário</button>
+          <div id="userEnabledFields" hidden>
+            <label for="userEnabled">Acesso</label>
+            <select id="userEnabled" name="enabled"><option value="true">Ativo</option><option value="false">Desativado</option></select>
+          </div>
+          <button type="submit" class="p" id="userSubmit">Criar usuário</button>
+          <button type="button" id="cancelUserEdit" hidden>Cancelar edição</button>
         </form>
         <h3>Usuários cadastrados</h3>
         <div id="userList" class="admin-list"></div>
       </section>
     </div>
+    <section class="panel reset-dialog" id="resetPasswordPanel" hidden>
+      <p class="eyebrow">SEGURANÇA DA CONTA</p>
+      <h2>Redefinir senha</h2>
+      <p class="sub">Nova senha para <strong id="resetUserName"></strong></p>
+      <form id="resetPasswordForm" class="admin-form">
+        <label for="resetPassword">Nova senha <small>(mínimo de 12 caracteres)</small></label>
+        <input id="resetPassword" type="password" minlength="12" maxlength="72" autocomplete="new-password" required>
+        <div class="acts"><button class="p" type="submit">Salvar nova senha</button><button type="button" id="cancelPasswordReset">Cancelar</button></div>
+      </form>
+    </section>
   </main>
   <script src="admin.js"></script>
 </body>
