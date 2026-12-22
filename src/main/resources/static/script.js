@@ -339,6 +339,7 @@
     fetch("/logout",{method:"POST",credentials:"same-origin",headers:cookie?{"X-XSRF-TOKEN":decodeURIComponent(cookie[1])}:{}})
       .then(function(){window.location.replace("/login.html?logout");});
   };  fetch("/api/auth/csrf",{credentials:"same-origin"}).then(function(r){if(!r.ok)throw new Error("Falha de autenticação");return r.json();})
-    .then(function(){render();return reload();})
+    .then(function(){return api("GET","/api/auth/me");})
+    .then(function(user){document.getElementById("loggedUserName").textContent=user.name;render();return reload();})
     .catch(function(){window.location.replace("/login.html");});
 })();
