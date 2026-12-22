@@ -64,6 +64,11 @@
     document.getElementById("userEnabledFields").hidden = true;
     document.getElementById("userSubmit").textContent = "Criar usuario";
     document.getElementById("cancelUserEdit").hidden = true;
+    document.getElementById("userFormTitle").textContent = "Cadastrar usuario";
+    document.getElementById("userFormEyebrow").textContent = "NOVO ACESSO";
+    var panel = document.getElementById("userFormPanel");
+    panel.classList.remove("is-active", "is-editing");
+    document.body.classList.remove("form-open");
   }
   function beginUserEdit(user) {
     editingUserId = user.id;
@@ -78,6 +83,11 @@
     document.getElementById("userEnabledFields").hidden = false;
     document.getElementById("userSubmit").textContent = "Salvar alteracoes";
     document.getElementById("cancelUserEdit").hidden = false;
+    document.getElementById("userFormTitle").textContent = "Editar usuario";
+    document.getElementById("userFormEyebrow").textContent = "EDICAO DO ACESSO";
+    var panel = document.getElementById("userFormPanel");
+    panel.classList.add("is-active", "is-editing");
+    document.body.classList.add("form-open");
     form.scrollIntoView({ behavior: "smooth", block: "center" });
     form.elements.namedItem("name").focus();
   }
@@ -143,6 +153,7 @@
   });
   document.addEventListener("keydown", function (event) {
     if (event.key === "Escape" && resettingUserId) closeResetPanel();
+    else if (event.key === "Escape" && editingUserId) cancelUserEdit();
   });
   document.getElementById("logoutButton").addEventListener("click", function () {
     var form = document.createElement("form");
