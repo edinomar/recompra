@@ -1,6 +1,7 @@
 package br.com.redenova.recompra;
 
 import jakarta.persistence.Entity;
+import jakarta.persistence.Column;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.JoinTable;
@@ -16,6 +17,7 @@ import java.util.UUID;
 @Table(name = "clients")
 public class Client {
     @Id public String id;
+    @Column(name = "pharmacy_id", nullable = false) public String pharmacyId;
     @NotBlank public String name;
     public String phone;
     public String cpf;

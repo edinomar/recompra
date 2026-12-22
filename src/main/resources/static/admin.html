@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Administração | Recompra RedeNova</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="admin-page">
+  <main class="admin-main">
+    <header class="admin-header">
+      <div><p class="eyebrow">ADMINISTRAÇÃO DO SAAS</p><h1>Farmácias e usuários</h1><p class="sub">Cadastre uma farmácia e crie as contas que poderão acessar o sistema.</p></div>
+      <button type="button" id="logoutButton">Sair</button>
+    </header>
+    <div class="admin-alert" id="adminMessage" role="status" hidden></div>
+    <div class="admin-columns">
+      <section class="panel admin-panel">
+        <p class="eyebrow">NOVA ORGANIZAÇÃO</p><h2>Cadastrar farmácia</h2>
+        <form id="pharmacyForm" class="admin-form">
+          <label for="pharmacyName">Nome da farmácia</label>
+          <input id="pharmacyName" name="name" maxlength="160" required placeholder="Ex.: Farmácia Central">
+          <button type="submit" class="p">Cadastrar farmácia</button>
+        </form>
+        <h3>Farmácias cadastradas</h3>
+        <div id="pharmacyList" class="admin-list"></div>
+      </section>
+      <section class="panel admin-panel">
+        <p class="eyebrow">NOVO ACESSO</p><h2>Cadastrar usuário</h2>
+        <form id="userForm" class="admin-form">
+          <label for="userName">Nome completo</label>
+          <input id="userName" name="name" maxlength="120" required>
+          <label for="userEmail">E-mail de acesso</label>
+          <input id="userEmail" name="email" type="email" maxlength="254" autocomplete="off" required>
+          <label for="userPassword">Senha inicial <small>(mínimo de 12 caracteres)</small></label>
+          <input id="userPassword" name="password" type="password" minlength="12" maxlength="72" autocomplete="new-password" required>
+          <label for="userPharmacy">Farmácia</label>
+          <select id="userPharmacy" name="pharmacyId" required><option value="">Cadastre ou selecione uma farmácia</option></select>
+          <label for="userRole">Perfil</label>
+          <select id="userRole" name="role"><option value="PHARMACY_ADMIN">Administrador da farmácia</option><option value="PHARMACY_USER">Usuário da farmácia</option></select>
+          <button type="submit" class="p">Criar usuário</button>
+        </form>
+        <h3>Usuários cadastrados</h3>
+        <div id="userList" class="admin-list"></div>
+      </section>
+    </div>
+  </main>
+  <script src="admin.js"></script>
+</body>
+</html>

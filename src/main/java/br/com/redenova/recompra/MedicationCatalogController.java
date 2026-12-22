@@ -5,6 +5,7 @@ import java.util.List;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -18,28 +19,33 @@ public class MedicationCatalogController {
     }
 
     @GetMapping
-    public List<MedicationCatalogItem> list() {
-        return repo.findAll(Sort.by("name"));
+    public List<MedicationCatalogItem> list(@AuthenticationPrincipal AuthenticatedUser user) {
+        return repo.findAllByPharmacyIdOrderByNameAsc(user.pharmacyId());
     }
 
     @PostMapping
-    public MedicationCatalogItem create(@Valid @RequestBody MedicationCatalogItem in) {
+    public MedicationCatalogItem create(@Valid @RequestBody MedicationCatalogItem in,
+                                        @AuthenticationPrincipal AuthenticatedUser user) {
         MedicationCatalogItem item = new MedicationCatalogItem();
+        item.pharmacyId = user.pharmacyId();
         item.copyEditableFieldsFrom(in);
         return repo.save(item);
     }
 
     @PutMapping("/{id}")
-    public MedicationCatalogItem update(@PathVariable String id, @Valid @RequestBody MedicationCatalogItem in) {
-        MedicationCatalogItem item = repo.findById(id)
+    public MedicationCatalogItem update(@PathVariable String id, @Valid @RequestBody MedicationCatalogItem in,
+                                        @AuthenticationPrincipal AuthenticatedUser user) {
+        MedicationCatalogItem item = repo.findByIdAndPharmacyId(id, user.pharmacyId())
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
         item.copyEditableFieldsFrom(in);
         return repo.save(item);
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable String id) {
-        repo.deleteById(id);
+    public ResponseEntity<Void> delete(@PathVariable String id, @AuthenticationPrincipal AuthenticatedUser user) {
+        MedicationCatalogItem item = repo.findByIdAndPharmacyId(id, user.pharmacyId())
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        repo.delete(item);
         return ResponseEntity.noContent().build();
     }
 }

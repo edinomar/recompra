@@ -1,8 +1,13 @@
 (function(){
   var meds=[], clients=[], catalogItems=[], medicationClients={};
   function api(method,url,body){
-    return fetch(url,{method:method,headers:{"Content-Type":"application/json"},body:body?JSON.stringify(body):undefined})
-      .then(function(r){ if(!r.ok) throw new Error(r.status); return r.status===204?null:r.json(); });
+    var headers={"Content-Type":"application/json"};
+    if(method!=="GET"){
+      var cookie=document.cookie.match(/(?:^|; )XSRF-TOKEN=([^;]*)/);
+      if(cookie) headers["X-XSRF-TOKEN"]=decodeURIComponent(cookie[1]);
+    }
+    return fetch(url,{method:method,headers:headers,credentials:"same-origin",body:body?JSON.stringify(body):undefined})
+      .then(function(r){ if(r.status===401){window.location.replace("/login.html");throw new Error("Sessão encerrada");} if(!r.ok) throw new Error(r.status); return r.status===204?null:r.json(); });
   }
   function reload(){
     return Promise.all([api("GET","/api/medications"),api("GET","/api/clients"),api("GET","/api/medication-catalog")])
@@ -328,6 +333,12 @@
     catch(err){ toast("Não foi possível copiar a lista"); }
   };
 
-  render();
-  reload();
+  var logoutButton=document.getElementById("logoutButton");
+  if(logoutButton) logoutButton.onclick=function(){
+    var cookie=document.cookie.match(/(?:^|; )XSRF-TOKEN=([^;]*)/);
+    fetch("/logout",{method:"POST",credentials:"same-origin",headers:cookie?{"X-XSRF-TOKEN":decodeURIComponent(cookie[1])}:{}})
+      .then(function(){window.location.replace("/login.html?logout");});
+  };  fetch("/api/auth/csrf",{credentials:"same-origin"}).then(function(r){if(!r.ok)throw new Error("Falha de autenticação");return r.json();})
+    .then(function(){render();return reload();})
+    .catch(function(){window.location.replace("/login.html");});
 })();

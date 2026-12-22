@@ -7,9 +7,11 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface ClientRepository extends JpaRepository<Client, String> {
     @EntityGraph(attributePaths = "medications")
+    List<Client> findAllByPharmacyIdOrderByNameAsc(String pharmacyId);
+
+    @EntityGraph(attributePaths = "medications")
     List<Client> findAllByOrderByNameAsc();
 
     @EntityGraph(attributePaths = "medications")
-    @Override
-    Optional<Client> findById(String id);
+    Optional<Client> findByIdAndPharmacyId(String id, String pharmacyId);
 }

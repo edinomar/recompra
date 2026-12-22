@@ -36,6 +36,9 @@ services:
       WHATSAPP_TEMPLATE: ${WHATSAPP_TEMPLATE:-lembrete_recompra}
       WHATSAPP_LANGUAGE: ${WHATSAPP_LANGUAGE:-pt_BR}
       REMINDER_CRON: ${REMINDER_CRON:-0 0 9 * * *}
+      SYSTEM_ADMIN_EMAIL: ${SYSTEM_ADMIN_EMAIL:?Defina SYSTEM_ADMIN_EMAIL no arquivo .env}
+      SYSTEM_ADMIN_NAME: ${SYSTEM_ADMIN_NAME:-Administrador do sistema}
+      SYSTEM_ADMIN_PASSWORD: ${SYSTEM_ADMIN_PASSWORD:?Defina SYSTEM_ADMIN_PASSWORD no arquivo .env}
 
 volumes:
   pgdata:

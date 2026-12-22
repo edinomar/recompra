@@ -46,7 +46,9 @@ Observações:
 - Se você preferir outro provedor (Z-API, Evolution API etc.), basta criar uma classe que implemente `WhatsAppSender` (veja `CloudApiWhatsAppSender`). Provedores não oficiais costumam funcionar sem modelos, mas há risco de bloqueio do número.
 
 ## Segurança
-O sistema **não tem login**. Não exponha a porta 8080 diretamente na internet: use apenas na rede interna da loja ou atrás de um proxy com autenticação (Nginx/Traefik, VPN etc.).
+O sistema usa login por e-mail e senha, com senhas armazenadas em hash. O primeiro administrador global e criado na primeira inicializacao com `SYSTEM_ADMIN_EMAIL`, `SYSTEM_ADMIN_NAME` e `SYSTEM_ADMIN_PASSWORD` no `.env`; a senha precisa ter pelo menos 12 caracteres. A conta global pode cadastrar farmacias e usuarios em `/admin.html`. As contas da farmacia acessam apenas os registros vinculados aquela farmacia.
+
+O sistema deve ser publicado atras de HTTPS para uso externo. Nao exponha a porta 8080 diretamente na internet sem um proxy HTTPS.
 
 ## Estrutura
 - `src/main/java/.../` API REST (`/api/clients`, `/api/medications`, `/api/medication-catalog`, `/api/reminders/run`) e agendador

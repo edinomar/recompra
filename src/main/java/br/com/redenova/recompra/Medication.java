@@ -13,6 +13,7 @@ import java.util.UUID;
 @Table(name = "medications")
 public class Medication {
     @Id public String id;
+    @Column(name = "pharmacy_id", nullable = false) public String pharmacyId;
     @Column(name = "catalog_item_id")
     public String catalogItemId;
     @NotBlank public String name;

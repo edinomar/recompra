@@ -41,9 +41,15 @@ public class ReminderService {
 
     @Transactional
     public int sendDue() {
+        return sendDue(null);
+    }
+
+    @Transactional
+    public int sendDue(String pharmacyId) {
         LocalDate today = LocalDate.now(zone);
         int sent = 0;
-        for (Client c : clients.findAllByOrderByNameAsc()) {
+        var dueClients = pharmacyId == null ? clients.findAllByOrderByNameAsc() : clients.findAllByPharmacyIdOrderByNameAsc(pharmacyId);
+        for (Client c : dueClients) {
             if (c.phone == null || c.phone.isBlank()) continue;
             for (Medication m : c.medications) {
                 if (m.perDay <= 0 || m.stockDate == null) continue;

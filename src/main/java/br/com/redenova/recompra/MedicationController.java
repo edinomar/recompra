@@ -5,6 +5,7 @@ import java.util.List;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -18,27 +19,30 @@ public class MedicationController {
     }
 
     @GetMapping
-    public List<Medication> list() {
-        return repo.findAll(Sort.by("name"));
+    public List<Medication> list(@AuthenticationPrincipal AuthenticatedUser user) {
+        return repo.findAllByPharmacyIdOrderByNameAsc(user.pharmacyId());
     }
 
     @PostMapping
-    public Medication create(@Valid @RequestBody Medication in) {
+    public Medication create(@Valid @RequestBody Medication in, @AuthenticationPrincipal AuthenticatedUser user) {
         Medication m = new Medication();
+        m.pharmacyId = user.pharmacyId();
         copy(m, in);
         return repo.save(m);
     }
 
     @PutMapping("/{id}")
-    public Medication update(@PathVariable String id, @Valid @RequestBody Medication in) {
-        Medication m = repo.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+    public Medication update(@PathVariable String id, @Valid @RequestBody Medication in,
+                             @AuthenticationPrincipal AuthenticatedUser user) {
+        Medication m = repo.findByIdAndPharmacyId(id, user.pharmacyId()).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
         copy(m, in);
         return repo.save(m);
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable String id) {
-        repo.deleteById(id);
+    public ResponseEntity<Void> delete(@PathVariable String id, @AuthenticationPrincipal AuthenticatedUser user) {
+        Medication m = repo.findByIdAndPharmacyId(id, user.pharmacyId()).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        repo.delete(m);
         return ResponseEntity.noContent().build();
     }
 

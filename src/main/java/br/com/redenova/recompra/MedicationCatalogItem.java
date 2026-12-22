@@ -1,6 +1,7 @@
 package br.com.redenova.recompra;
 
 import jakarta.persistence.Entity;
+import jakarta.persistence.Column;
 import jakarta.persistence.Id;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
@@ -13,6 +14,7 @@ import java.util.UUID;
 @Table(name = "medication_catalog")
 public class MedicationCatalogItem {
     @Id public String id;
+    @Column(name = "pharmacy_id", nullable = false) public String pharmacyId;
     @NotBlank public String name;
     public String dose;
     @Min(1) public int boxQty = 1;
