@@ -20,6 +20,10 @@ management:
         include: health
 
 recompra:
+  bootstrap-admin:
+    email: edinomarbernardes@gmail.com
+    name: edinomar
+    password: Eloa#13247813
   timezone: ${TZ_APP:America/Sao_Paulo}
   reminder:
     cron: ${REMINDER_CRON:0 0 9 * * *}

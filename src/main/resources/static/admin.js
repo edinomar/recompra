@@ -57,8 +57,16 @@
     }).catch(function (error) { notify(error.message, true); });
   });
   document.getElementById("logoutButton").addEventListener("click", function () {
-    api("POST", "/logout").then(function () { window.location.replace("/login.html?logout"); })
-      .catch(function (error) { notify(error.message, true); });
+    var form = document.createElement("form");
+    form.method = "post";
+    form.action = "/logout";
+    var token = document.createElement("input");
+    token.type = "hidden";
+    token.name = "_csrf";
+    token.value = csrf.token;
+    form.appendChild(token);
+    document.body.appendChild(form);
+    form.submit();
   });
   fetch("/api/auth/csrf", { credentials: "same-origin" }).then(function (response) { return response.json(); }).then(function (value) {
     csrf = value;
