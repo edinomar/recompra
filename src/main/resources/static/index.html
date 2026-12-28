@@ -20,6 +20,7 @@
       <button role="tab" data-tab="meds" id="tabMeds"><span class="nav-icon" aria-hidden="true">&#43;</span> Cat&#225;logo</button>
       <button role="tab" data-tab="clients" id="tabClients"><span class="nav-icon" aria-hidden="true">&#9823;</span> Clientes</button>
       <button role="tab" data-tab="billing" id="tabBilling"><span class="nav-icon" aria-hidden="true">&#36;</span> Assinatura</button>
+      <button role="tab" data-tab="users" id="tabUsers" hidden><span class="nav-icon" aria-hidden="true">&#9823;</span> Usu&#225;rios</button>
     </nav>
     <div class="sidebar-note"><span class="status-dot"></span> Acompanhamento ativo<small>Estoque e recompra em um s&#243; lugar</small></div>
   </aside>
@@ -137,6 +138,43 @@
     <div id="billingPlans" class="admin-columns"></div>
     <h2 style="font-size:1.15rem;margin:22px 0 12px">Histórico de pagamentos</h2>
     <div id="billingPayments" class="admin-list"></div>
+  </section>
+  <section class="view" id="viewUsers" hidden>
+    <div class="bar"><div><p class="eyebrow">ACESSO DA FARM&#193;CIA</p><h2 style="font-size:1.15rem;margin:0">Usu&#225;rios da equipe</h2></div></div>
+    <div id="pharmacyUserMessage" class="admin-alert" role="status" hidden></div>
+    <div class="admin-columns">
+      <section class="panel">
+        <p class="eyebrow" id="pharmacyUserFormEyebrow">NOVO ACESSO</p><h2 id="pharmacyUserFormTitle" style="font-size:1.15rem">Cadastrar usu&#225;rio</h2>
+        <p class="muted">A conta ser&#225; vinculada automaticamente &#224; sua farm&#225;cia.</p>
+        <form id="pharmacyUserForm" class="admin-form">
+          <label for="pharmacyUserName">Nome completo</label>
+          <input id="pharmacyUserName" name="name" maxlength="120" required>
+          <label for="pharmacyUserEmail">E-mail de acesso</label>
+          <input id="pharmacyUserEmail" name="email" type="email" maxlength="254" autocomplete="off" required>
+          <div id="pharmacyUserPasswordFields" class="admin-form">
+            <label for="pharmacyUserPassword">Senha inicial <small>(m&#237;nimo de 12 caracteres)</small></label>
+            <input id="pharmacyUserPassword" name="password" type="password" minlength="12" maxlength="72" autocomplete="new-password" required>
+          </div>
+          <label for="pharmacyUserRole">Perfil</label>
+          <select id="pharmacyUserRole" name="role" required>
+            <option value="PHARMACY_USER">Usu&#225;rio da farm&#225;cia</option>
+            <option value="PHARMACY_ADMIN">Administrador da farm&#225;cia</option>
+          </select>
+          <div id="pharmacyUserEnabledFields" class="admin-form" hidden>
+            <label for="pharmacyUserEnabled">Acesso</label>
+            <select id="pharmacyUserEnabled" name="enabled"><option value="true">Ativo</option><option value="false">Desativado</option></select>
+          </div>
+          <div class="acts">
+            <button type="submit" class="p" id="pharmacyUserSubmit">Criar usu&#225;rio</button>
+            <button type="button" id="pharmacyUserCancelEdit" hidden>Cancelar edi&#231;&#227;o</button>
+          </div>
+        </form>
+      </section>
+      <section class="panel">
+        <p class="eyebrow">EQUIPE</p><h2 style="font-size:1.15rem">Usu&#225;rios cadastrados</h2>
+        <div id="pharmacyUserList" class="admin-list"></div>
+      </section>
+    </div>
   </section>
 </main>
 </div>

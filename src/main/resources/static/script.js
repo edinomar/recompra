@@ -7,7 +7,21 @@
       if(cookie) headers["X-XSRF-TOKEN"]=decodeURIComponent(cookie[1]);
     }
     return fetch(url,{method:method,headers:headers,credentials:"same-origin",body:body?JSON.stringify(body):undefined})
-      .then(function(r){ if(r.status===401){window.location.replace("/login.html");throw new Error("Sessão encerrada");} if(!r.ok) throw new Error(r.status); return r.status===204?null:r.json(); });
+      .then(function(r){
+        if(r.status===401){window.location.replace("/login.html");throw new Error("Sess\u00e3o encerrada");}
+        return r.text().then(function(text){
+          var data=null;
+          try{data=text?JSON.parse(text):null;}catch(ignore){}
+          if(!r.ok){
+            var detail=data&&(data.detail||data.message||data.title||data.error);
+            var error=new Error(detail||("Erro HTTP "+r.status));
+            error.status=r.status;
+            console.error("Falha na API",{method:method,url:url,status:r.status,detail:detail||null});
+            throw error;
+          }
+          return r.status===204?null:data;
+        });
+      });
   }
   function reload(){
     return Promise.all([api("GET","/api/medications"),api("GET","/api/clients"),api("GET","/api/medication-catalog")])
@@ -22,6 +36,7 @@
       .catch(function(){ toast("Não foi possível falar com o servidor"); });
   }
   var tab="home", filter="", levelFilter=null, editMed=null, editCatalogId=null, editCli=null, buyId=null, delId=null, delCli=null, delCatalogId=null;
+  var currentUserRole="", currentUserId="", pharmacyUsers=[], editingPharmacyUserId=null;
   var selectedMedications=[];
   var $=function(id){return document.getElementById(id)};
   var billingData={plans:[],subscription:null,payments:[]};
@@ -142,13 +157,67 @@
     $("tabMeds").setAttribute("aria-selected",tab==="meds");
     $("tabClients").setAttribute("aria-selected",tab==="clients");
     $("tabBilling").setAttribute("aria-selected",tab==="billing");
+    $("tabUsers").setAttribute("aria-selected",tab==="users");
     $("viewHome").hidden=tab!=="home";
     $("viewMeds").hidden=tab!=="meds";
     $("viewClients").hidden=tab!=="clients";
     $("viewBilling").hidden=tab!=="billing";
+    $("viewUsers").hidden=tab!=="users";
     renderHome(); renderMeds(); renderCatalog(); renderClients();
     if(tab==="billing") loadBilling();
   }
+
+  function pharmacyRoleLabel(role){
+    return role==="PHARMACY_ADMIN"?"Administrador da farm\u00e1cia":"Usu\u00e1rio da farm\u00e1cia";
+  }
+  function renderPharmacyUsers(){
+    $("pharmacyUserList").innerHTML=pharmacyUsers.length?pharmacyUsers.map(function(user){
+      return '<div class="admin-list-row"><b>'+esc(user.name)+'</b><span>'+esc(user.email)+'</span><small>'+pharmacyRoleLabel(user.role)+' &middot; '+(user.enabled?"Ativo":"Desativado")+'</small><div class="admin-row-actions"><button type="button" data-edit-pharmacy-user="'+esc(user.id)+'">Editar</button></div></div>';
+    }).join(""):'<p class="muted">Nenhum usu\u00e1rio cadastrado nesta farm\u00e1cia.</p>';
+  }
+  function loadPharmacyUsers(){
+    api("GET","/api/pharmacy/users").then(function(users){pharmacyUsers=users||[];renderPharmacyUsers();})
+      .catch(function(){pharmacyUserNotice("N\u00e3o foi poss\u00edvel carregar os usu\u00e1rios desta farm\u00e1cia.",true);});
+  }
+  function pharmacyUserNotice(text,error){
+    var el=$("pharmacyUserMessage");el.textContent=text;el.className="admin-alert"+(error?" error":"");el.hidden=false;
+  }
+  function cancelPharmacyUserEdit(){
+    editingPharmacyUserId=null;
+    $("pharmacyUserForm").reset();
+    $("pharmacyUserPasswordFields").hidden=false;
+    $("pharmacyUserPassword").required=true;
+    $("pharmacyUserRole").disabled=false;
+    $("pharmacyUserEnabledFields").hidden=true;
+    $("pharmacyUserEnabled").disabled=false;
+    $("pharmacyUserFormTitle").textContent="Cadastrar usu\u00e1rio";
+    $("pharmacyUserFormEyebrow").textContent="NOVO ACESSO";
+    $("pharmacyUserSubmit").textContent="Criar usu\u00e1rio";
+    $("pharmacyUserCancelEdit").hidden=true;
+  }
+  $("pharmacyUserList").addEventListener("click",function(event){
+    var button=event.target.closest("button[data-edit-pharmacy-user]");
+    if(!button)return;
+    var user=pharmacyUsers.filter(function(item){return item.id===button.getAttribute("data-edit-pharmacy-user");})[0];
+    if(!user)return;
+    editingPharmacyUserId=user.id;
+    $("pharmacyUserName").value=user.name;
+    $("pharmacyUserEmail").value=user.email;
+    $("pharmacyUserRole").value=user.role;
+    $("pharmacyUserEnabled").value=String(user.enabled);
+    $("pharmacyUserPasswordFields").hidden=true;
+    $("pharmacyUserPassword").required=false;
+    $("pharmacyUserRole").disabled=user.id===currentUserId;
+    $("pharmacyUserEnabled").disabled=user.id===currentUserId;
+    $("pharmacyUserEnabledFields").hidden=false;
+    $("pharmacyUserFormTitle").textContent="Editar usu\u00e1rio";
+    $("pharmacyUserFormEyebrow").textContent="EDI\u00c7\u00c3O DO ACESSO";
+    $("pharmacyUserSubmit").textContent="Salvar altera\u00e7\u00f5es";
+    $("pharmacyUserCancelEdit").hidden=false;
+    $("pharmacyUserForm").scrollIntoView({behavior:"smooth",block:"start"});
+    $("pharmacyUserName").focus();
+  });
+  $("pharmacyUserCancelEdit").addEventListener("click",cancelPharmacyUserEdit);
 
   function loadBilling(){
     Promise.all([api("GET","/api/billing/plans"),api("GET","/api/billing/subscription"),api("GET","/api/billing/payments")])
@@ -377,6 +446,29 @@
     catch(err){ toast("Não foi possível copiar a lista"); }
   };
 
+  $("pharmacyUserForm").addEventListener("submit",function(event){
+    event.preventDefault();
+    if(currentUserRole!=="PHARMACY_ADMIN") return;
+    var request={
+      name:$("pharmacyUserName").value.trim(),
+      email:$("pharmacyUserEmail").value.trim(),
+      role:$("pharmacyUserRole").value
+    };
+    var method="POST",url="/api/pharmacy/users";
+    if(editingPharmacyUserId){
+      method="PUT";url+="/"+editingPharmacyUserId;
+      request.enabled=$("pharmacyUserEnabled").value==="true";
+    }else{
+      request.password=$("pharmacyUserPassword").value;
+    }
+    api(method,url,request).then(function(){
+      var wasEditing=!!editingPharmacyUserId;
+      cancelPharmacyUserEdit();
+      pharmacyUserNotice(wasEditing?"Usu\u00e1rio atualizado.":"Usu\u00e1rio cadastrado e vinculado \u00e0 sua farm\u00e1cia.");
+      return loadPharmacyUsers();
+    }).catch(function(error){pharmacyUserNotice("N\u00e3o foi poss\u00edvel salvar o usu\u00e1rio: "+error.message,true);});
+  });
+
   var logoutButton=document.getElementById("logoutButton");
   if(logoutButton) logoutButton.onclick=function(){
     var cookie=document.cookie.match(/(?:^|; )XSRF-TOKEN=([^;]*)/);
@@ -384,6 +476,15 @@
       .then(function(){window.location.replace("/login.html?logout");});
   };  fetch("/api/auth/csrf",{credentials:"same-origin"}).then(function(r){if(!r.ok)throw new Error("Falha de autenticação");return r.json();})
     .then(function(){return api("GET","/api/auth/me");})
-    .then(function(user){document.getElementById("loggedUserName").textContent=user.name;render();return reload();})
+    .then(function(user){
+      currentUserRole=user.role;
+      currentUserId=user.id;
+      document.getElementById("loggedUserName").textContent=user.name;
+      document.getElementById("tabBilling").hidden=user.role==="PHARMACY_USER";
+      $("tabUsers").hidden=currentUserRole!=="PHARMACY_ADMIN";
+      render();
+      if(currentUserRole==="PHARMACY_ADMIN") loadPharmacyUsers();
+      return reload();
+    })
     .catch(function(){window.location.replace("/login.html");});
 })();

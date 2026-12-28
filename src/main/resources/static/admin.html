@@ -32,6 +32,9 @@
       <button class="admin-tab" type="button" role="tab" id="tabUsers" aria-selected="false" aria-controls="adminViewUsers" data-admin-tab="users" tabindex="-1">
         <span class="admin-tab-icon" aria-hidden="true">03</span><span><b>Usuários cadastrados</b><small>Contas e acessos</small></span>
       </button>
+      <button class="admin-tab" type="button" role="tab" id="tabPlans" aria-selected="false" aria-controls="adminViewPlans" data-admin-tab="plans" tabindex="-1">
+        <span class="admin-tab-icon" aria-hidden="true">04</span><span><b>Planos cadastrados</b><small>Preços e recursos</small></span>
+      </button>
     </div>
 
     <section class="admin-tab-panel" id="adminViewFinance" role="tabpanel" aria-labelledby="tabFinance" hidden>
@@ -44,31 +47,11 @@
         <div id="billingOverview" class="admin-overview-grid"></div>
       </section>
 
-      <div class="admin-columns admin-finance-columns">
-        <section class="panel admin-panel" id="planFormPanel">
-          <p class="eyebrow">COMERCIALIZAÇÃO</p><h2 id="planFormTitle">Cadastrar plano</h2>
-          <form id="planForm" class="admin-form">
-            <label for="planName">Nome</label><input id="planName" maxlength="120" required>
-            <label for="planDescription">Descrição</label><textarea id="planDescription" maxlength="1000" rows="2"></textarea>
-            <label for="planCategory">Categoria</label><input id="planCategory" maxlength="60" value="STANDARD" required>
-            <label for="planMonthly">Preço mensal (R$)</label><input id="planMonthly" type="number" min="0" step="0.01" required>
-            <label for="planAnnual">Preço anual (R$) <small>(opcional)</small></label><input id="planAnnual" type="number" min="0" step="0.01">
-            <label for="planUsers">Máximo de usuários <small>(vazio = sem limite)</small></label><input id="planUsers" type="number" min="1" step="1">
-            <label for="planClients">Máximo de clientes <small>(vazio = sem limite)</small></label><input id="planClients" type="number" min="1" step="1">
-            <label for="planTrial">Dias de teste grátis</label><input id="planTrial" type="number" min="0" step="1" value="0" required>
-            <label for="planFeatures">Recursos <small>(um por linha)</small></label><textarea id="planFeatures" rows="4"></textarea>
-            <label class="admin-checkbox-label"><input id="planActive" type="checkbox" checked> Plano ativo</label>
-            <div class="admin-form-actions"><button type="submit" class="p" id="planSubmit">Criar plano</button><button type="button" id="cancelPlanEdit" hidden>Cancelar edição</button></div>
-          </form>
-          <h3>Planos cadastrados</h3><div id="planList" class="admin-list"></div>
-        </section>
-
         <section class="panel admin-panel admin-webhook-panel">
           <p class="eyebrow">INTEGRAÇÃO</p><h2>Eventos de webhook</h2>
           <p class="sub">Falhas podem ser reprocessadas depois que a integração estiver disponível.</p>
           <div id="billingWebhookEvents" class="admin-list"></div>
         </section>
-      </div>
     </section>
 
     <section class="admin-tab-panel" id="adminViewPharmacies" role="tabpanel" aria-labelledby="tabPharmacies" hidden>
@@ -120,7 +103,7 @@
           </form>
         </section>
         <section class="panel admin-panel admin-users-list-panel">
-          <p class="eyebrow">CONTAS E ACESSOS</p><h2>Usu&#225;rios cadastrados</h2>
+          <p class="eyebrow">CONTAS E ACESSOS</p><h2>Usuários cadastrados</h2>
           <div id="userList" class="admin-list"></div>
         </section>
       </div>
@@ -134,6 +117,35 @@
           <div class="acts"><button class="p" type="submit">Salvar nova senha</button><button type="button" id="cancelPasswordReset">Cancelar</button></div>
         </form>
       </section>
+    </section>
+
+    <section class="admin-tab-panel" id="adminViewPlans" role="tabpanel" aria-labelledby="tabPlans" hidden>
+      <div class="admin-section-heading">
+        <div><p class="eyebrow">OFERTA COMERCIAL</p><h2>Planos cadastrados</h2></div>
+        <p>Configure preços e recursos e acompanhe os planos disponíveis na plataforma.</p>
+      </div>
+      <div class="admin-columns admin-registration-columns admin-plan-columns">
+        <section class="panel admin-panel" id="planFormPanel">
+          <p class="eyebrow">COMERCIALIZAÇÃO</p><h2 id="planFormTitle">Cadastrar plano</h2>
+          <form id="planForm" class="admin-form">
+            <label for="planName">Nome</label><input id="planName" maxlength="120" required>
+            <label for="planDescription">Descrição</label><textarea id="planDescription" maxlength="1000" rows="2"></textarea>
+            <label for="planCategory">Categoria</label><input id="planCategory" maxlength="60" value="STANDARD" required>
+            <label for="planMonthly">Preço mensal (R$)</label><input id="planMonthly" type="number" min="0" step="0.01" required>
+            <label for="planAnnual">Preço anual (R$) <small>(opcional)</small></label><input id="planAnnual" type="number" min="0" step="0.01">
+            <label for="planUsers">Máximo de usuários <small>(vazio = sem limite)</small></label><input id="planUsers" type="number" min="1" step="1">
+            <label for="planClients">Máximo de clientes <small>(vazio = sem limite)</small></label><input id="planClients" type="number" min="1" step="1">
+            <label for="planTrial">Dias de teste grátis</label><input id="planTrial" type="number" min="0" step="1" value="0" required>
+            <label for="planFeatures">Recursos <small>(um por linha)</small></label><textarea id="planFeatures" rows="4"></textarea>
+            <label class="admin-checkbox-label"><input id="planActive" type="checkbox" checked> Plano ativo</label>
+            <div class="admin-form-actions"><button type="submit" class="p" id="planSubmit">Criar plano</button><button type="button" id="cancelPlanEdit" hidden>Cancelar edição</button></div>
+          </form>
+        </section>
+        <section class="panel admin-panel admin-plan-list-panel">
+          <p class="eyebrow">CATÁLOGO</p><h2>Planos cadastrados</h2>
+          <div id="planList" class="admin-list"></div>
+        </section>
+      </div>
     </section>
 
   </main>
