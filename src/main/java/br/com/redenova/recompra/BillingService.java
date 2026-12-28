@@ -102,8 +102,8 @@ public class BillingService {
                 subscription.id, subscription.providerSubscriptionId);
             return new CheckoutResponse(subscription.id, subscription.status, subscription.checkoutUrl);
         } catch (RuntimeException exception) {
-            log.warn("Falha ao criar checkout recorrente. subscriptionId={} errorType={}",
-                subscription.id, exception.getClass().getSimpleName());
+            log.warn("Falha ao criar checkout recorrente. subscriptionId={} errorType={} reason={}",
+                subscription.id, exception.getClass().getSimpleName(), exception.getMessage());
             throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "Não foi possível iniciar o checkout no Mercado Pago");
         }
     }
