@@ -19,6 +19,14 @@ docker compose down             # parar (dados continuam)
 docker compose exec db pg_dump -U recompra recompra > backup.sql   # backup
 ```
 
+## Perfis de execucao
+
+- `dev` e o padrao para uso local: PostgreSQL `recompra`, WhatsApp em modo `log` e retorno local.
+- `test` usa o banco separado `recompra_test`, desativa lembretes agendados e nao chama integracoes externas. Crie esse banco antes de iniciar o perfil. Fora do Docker, configure `DB_URL_TEST`, `DB_USER_TEST` e `DB_PASSWORD_TEST`; no Docker Compose, use `DB_URL_TEST_DOCKER` se precisar mudar a URL interna. No Docker Compose, crie o banco com `docker compose exec db createdb -U recompra recompra_test`.
+- `prod` exige `DB_URL`, `DB_USER`, `DB_PASSWORD` e `APP_BASE_URL`. Use uma URL publica HTTPS em `APP_BASE_URL` para o retorno do Mercado Pago.
+- No Render, configure `SPRING_PROFILES_ACTIVE=prod`. O perfil legado `render` tambem ativa `prod`.
+- No Docker Compose, selecione `dev`, `test` ou `prod` pela variavel `SPRING_PROFILES_ACTIVE` no `.env`. Fora do Docker, defina a variavel no ambiente antes de iniciar a aplicacao.
+
 ## Envio automático de WhatsApp
 
 Todo dia, no horário de `REMINDER_CRON` (padrão: 9h, fuso de São Paulo), o sistema procura os medicamentos que entraram no prazo de alerta e avisa o cliente vinculado. **Cada ciclo de estoque gera um único aviso**; ao registrar a recompra, o ciclo reinicia.

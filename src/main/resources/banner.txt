@@ -1,0 +1,16 @@
+============================================================
+  ____  _____ ____ ___ ___  __  __ ____  ____      _
+ |  _ \| ____/ ___|_ _/ _ \|  \/  |  _ \/ ___|    / \
+ | |_) |  _|| |    | | | | | |\/| | |_) \___ \   / _ \
+ |  _ <| |__| |___ | | |_| | |  | |  __/ ___) | / ___ \
+ |_| \_\_____\____|___\___/|_|  |_|_|   |____/ /_/   \
+
+  RECOMPRA | RedeNova
+  Ambiente: ${recompra.environment-label}
+  Perfil:   ${recompra.profile-label}
+  Banco:    ${recompra.database-label}
+  Porta:    ${server.port}
+  Fuso:     ${recompra.timezone}
+  WhatsApp: ${recompra.whatsapp.provider}
+  Mercado Pago API: ${recompra.mercadopago.base-url}
+============================================================

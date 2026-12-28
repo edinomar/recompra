@@ -26,13 +26,21 @@ services:
     ports:
       - "8080:8080"
     environment:
+      # Compose usa dev por padrao. Defina prod no Render/servidor; render tambem e alias de prod no Spring.
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-dev}
+      # Dentro do cont?iner, o host do PostgreSQL e db (nao localhost).
       DB_URL: jdbc:postgresql://db:5432/${DB_NAME:-recompra}
+      # A URL de teste usa outro banco no mesmo servico. Crie recompra_test antes de ativar test.
+      DB_URL_TEST: ${DB_URL_TEST_DOCKER:-jdbc:postgresql://db:5432/recompra_test}
+      DB_USER_TEST: ${DB_USER_TEST:-recompra}
+      DB_PASSWORD_TEST: ${DB_PASSWORD_TEST:-${DB_PASSWORD}}
       DB_USER: ${DB_USER:-recompra}
       DB_PASSWORD: ${DB_PASSWORD}
       MP_ACCESS_TOKEN: ${MP_ACCESS_TOKEN:-}
       MP_PUBLIC_KEY: ${MP_PUBLIC_KEY:-}
       MP_WEBHOOK_SECRET: ${MP_WEBHOOK_SECRET:-}
       MP_BASE_URL: ${MP_BASE_URL:-https://api.mercadopago.com}
+      # Em prod, configure APP_BASE_URL com a URL publica HTTPS; localhost falha no checkout do Mercado Pago.
       APP_BASE_URL: ${APP_BASE_URL:-http://localhost:8080}
       BILLING_ALLOW_UNSUBSCRIBED: ${BILLING_ALLOW_UNSUBSCRIBED:-true}
       BILLING_GRACE_DAYS: ${BILLING_GRACE_DAYS:-7}

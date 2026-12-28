@@ -1,0 +1,33 @@
+# Producao: DB_URL, DB_USER, DB_PASSWORD e APP_BASE_URL sao obrigatorios.
+# APP_BASE_URL deve ser a URL publica HTTPS do app para o retorno do checkout; nunca use localhost.
+# O bloqueio de estabelecimentos sem assinatura fica ativo por padrao; sobrescreva apenas durante uma migracao planejada.
+spring:
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+  jpa:
+    hibernate:
+      ddl-auto: none
+    open-in-view: false
+  flyway:
+    enabled: true
+
+server:
+  port: ${SERVER_PORT:8080}
+  forward-headers-strategy: framework
+
+recompra:
+  environment-label: production
+  profile-label: prod
+  database-label: "${DB_DISPLAY_NAME:PostgreSQL configured by DB_URL}"
+  app-base-url: ${APP_BASE_URL}
+  billing:
+    allow-unsubscribed: ${BILLING_ALLOW_UNSUBSCRIBED:false}
+  whatsapp:
+    provider: ${WHATSAPP_PROVIDER:cloud}
+
+logging:
+  level:
+    root: WARN
+    br.com.redenova.recompra: INFO

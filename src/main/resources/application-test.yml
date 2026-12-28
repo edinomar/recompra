@@ -1,0 +1,37 @@
+# Ambiente de teste isolado. Crie recompra_test antes de iniciar; nao aponte para o banco dev/prod.
+# O perfil desliga lembretes e usa WhatsApp log. Variaveis do processo ainda prevalecem sobre este arquivo.
+spring:
+  datasource:
+    url: ${DB_URL_TEST:jdbc:postgresql://localhost:5432/recompra_test}
+    username: ${DB_USER_TEST:recompra}
+    password: ${DB_PASSWORD_TEST:${DB_PASSWORD:}}
+  jpa:
+    hibernate:
+      ddl-auto: none
+    open-in-view: false
+  flyway:
+    enabled: true
+
+server:
+  port: ${SERVER_PORT:8081}
+
+recompra:
+  environment-label: test
+  profile-label: test
+  database-label: "${DB_NAME_TEST_LABEL:recompra_test (PostgreSQL isolado)}"
+  app-base-url: ${APP_BASE_URL_TEST:http://localhost:8081}
+  billing:
+    allow-unsubscribed: true
+  reminder:
+    cron: ${REMINDER_CRON_TEST:-}
+  whatsapp:
+    provider: log
+  mercadopago:
+    access-token: ""
+    public-key: ""
+    webhook-secret: ""
+
+logging:
+  level:
+    root: WARN
+    br.com.redenova.recompra: INFO

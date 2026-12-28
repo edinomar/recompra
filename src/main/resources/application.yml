@@ -1,7 +1,18 @@
+# Configuracoes compartilhadas por todos os perfis.
+# SPRING_PROFILES_ACTIVE escolhe o ambiente; sem ela, a aplicacao usa dev.
+# O nome legado render ativa prod; mantenha este grupo para compatibilidade com o Render.
 spring:
+  application:
+    name: recompra
+  profiles:
+    default: dev
+    group:
+      render:
+        - prod
   main:
-    banner-mode: off
+    banner-mode: console
   config:
+    # Carrega o .env local quando a aplicacao roda fora do Docker. Nao versione esse arquivo.
     import: optional:file:./.env[.properties]
   datasource:
     url: ${DB_URL:jdbc:postgresql://localhost:5432/recompra}
@@ -39,6 +50,8 @@ logging:
   pattern:
     console: "%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [%thread] %logger{36} - %msg%n"
 
+# Valores aqui sao padroes. Variaveis do processo/ambiente tem prioridade sobre YAML.
+# Os rotulos abaixo sao seguros para o banner. Nunca adicione senhas, tokens ou URLs com credenciais.
 recompra:
   bootstrap-admin:
     email: ${SYSTEM_ADMIN_EMAIL:}

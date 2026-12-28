@@ -1,0 +1,26 @@
+# Ambiente local. Use o banco recompra e integracoes simuladas por padrao.
+# Para checkout Mercado Pago local, APP_BASE_URL precisa ser uma URL publica HTTPS (por exemplo, tunel); localhost e rejeitado.
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/recompra}
+    username: ${DB_USER:recompra}
+    password: ${DB_PASSWORD:}
+  jpa:
+    hibernate:
+      ddl-auto: none
+    open-in-view: false
+  flyway:
+    enabled: true
+
+server:
+  port: ${SERVER_PORT:8080}
+
+recompra:
+  environment-label: development
+  profile-label: dev
+  database-label: "${DB_NAME:recompra} (PostgreSQL local)"
+  app-base-url: ${APP_BASE_URL:http://localhost:8080}
+  billing:
+    allow-unsubscribed: ${BILLING_ALLOW_UNSUBSCRIBED:true}
+  whatsapp:
+    provider: ${WHATSAPP_PROVIDER:log}
