@@ -71,7 +71,10 @@ public class BillingService {
         subscription.payerEmail = request.payerEmail().trim().toLowerCase();
         subscription.externalReference = subscription.id;
         subscription.amount = amount;
-        subscriptions.saveAndFlush(subscription);
+        // The id is assigned above, so Spring Data may persist this entity through
+        // merge. Keep the managed instance returned by saveAndFlush: @PrePersist
+        // initializes createdAt on that instance, not necessarily on this object.
+        subscription = subscriptions.saveAndFlush(subscription);
         recordStatus(subscription, null, "PENDING", "Checkout de assinatura iniciado");
         log.info("Checkout recorrente iniciado. pharmacyId={} subscriptionId={} planId={} billingPeriod={}",
             pharmacyId, subscription.id, plan.id, subscription.billingPeriod);
