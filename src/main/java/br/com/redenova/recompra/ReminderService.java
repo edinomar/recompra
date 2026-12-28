@@ -35,8 +35,7 @@ public class ReminderService {
 
     @Scheduled(cron = "${recompra.reminder.cron}", zone = "${recompra.timezone}")
     public void scheduledRun() {
-        int sent = sendDue();
-        log.info("Lembretes de recompra enviados: {}", sent);
+        sendDue();
     }
 
     @Transactional
@@ -48,9 +47,15 @@ public class ReminderService {
     public int sendDue(String pharmacyId) {
         LocalDate today = LocalDate.now(zone);
         int sent = 0;
+        int due = 0;
+        int skippedNoPhone = 0;
+        int failed = 0;
         var dueClients = pharmacyId == null ? clients.findAllByOrderByNameAsc() : clients.findAllByPharmacyIdOrderByNameAsc(pharmacyId);
         for (Client c : dueClients) {
-            if (c.phone == null || c.phone.isBlank()) continue;
+            if (c.phone == null || c.phone.isBlank()) {
+                skippedNoPhone++;
+                continue;
+            }
             for (Medication m : c.medications) {
                 if (m.perDay <= 0 || m.stockDate == null) continue;
                 long elapsed = ChronoUnit.DAYS.between(m.stockDate, today);
@@ -58,6 +63,7 @@ public class ReminderService {
                 long daysLeft = (long) Math.floor(remaining / m.perDay);
                 if (daysLeft > m.alertDays) continue;
                 if (m.lastNotifiedOn != null && !m.lastNotifiedOn.isBefore(m.stockDate)) continue;
+                due++;
 
                 String medicine = m.name + (m.dose != null && !m.dose.isBlank() ? " " + m.dose : "");
                 try {
@@ -66,10 +72,14 @@ public class ReminderService {
                     meds.save(m);
                     sent++;
                 } catch (Exception e) {
-                    log.warn("Falha ao avisar {} sobre {}: {}", c.name, medicine, e.getMessage());
+                    failed++;
+                    log.warn("Falha ao enviar lembrete. pharmacyId={} clientId={} medicationId={} errorType={}",
+                        c.pharmacyId, c.id, m.id, e.getClass().getSimpleName());
                 }
             }
         }
+        log.info("Rotina de lembretes concluída. pharmacyScope={} clients={} due={} sent={} failed={} skippedNoPhone={}",
+            pharmacyId == null ? "all" : pharmacyId, dueClients.size(), due, sent, failed, skippedNoPhone);
         return sent;
     }
 }

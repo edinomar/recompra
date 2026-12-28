@@ -24,6 +24,7 @@
   var tab="home", filter="", levelFilter=null, editMed=null, editCatalogId=null, editCli=null, buyId=null, delId=null, delCli=null, delCatalogId=null;
   var selectedMedications=[];
   var $=function(id){return document.getElementById(id)};
+  var billingData={plans:[],subscription:null,payments:[]};
 
   function esc(s){ return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]}); }
   function iso(d){ var m=d.getMonth()+1, x=d.getDate(); return d.getFullYear()+"-"+(m<10?"0":"")+m+"-"+(x<10?"0":"")+x; }
@@ -140,10 +141,38 @@
     $("tabHome").setAttribute("aria-selected",tab==="home");
     $("tabMeds").setAttribute("aria-selected",tab==="meds");
     $("tabClients").setAttribute("aria-selected",tab==="clients");
+    $("tabBilling").setAttribute("aria-selected",tab==="billing");
     $("viewHome").hidden=tab!=="home";
     $("viewMeds").hidden=tab!=="meds";
     $("viewClients").hidden=tab!=="clients";
+    $("viewBilling").hidden=tab!=="billing";
     renderHome(); renderMeds(); renderCatalog(); renderClients();
+    if(tab==="billing") loadBilling();
+  }
+
+  function loadBilling(){
+    Promise.all([api("GET","/api/billing/plans"),api("GET","/api/billing/subscription"),api("GET","/api/billing/payments")])
+      .then(function(values){billingData={plans:values[0]||[],subscription:values[1],payments:values[2]||[]};renderBilling();})
+      .catch(function(){billingNotice("Não foi possível carregar os dados da assinatura.",true);});
+  }
+  function billingNotice(text,error){var el=$("billingMessage");el.textContent=text;el.className="admin-alert"+(error?" error":"");el.hidden=false;}
+  function renderBilling(){
+    var s=billingData.subscription;
+    if(s&&s.status==="NONE")s=null;
+    $("currentSubscription").innerHTML=s
+      ?'<p class="eyebrow">ASSINATURA ATUAL</p><h2>'+esc(s.planName)+'</h2><p>Status: <b>'+esc(s.status)+'</b> · '+esc(s.billingPeriod==="ANNUAL"?"Anual":"Mensal")+' · '+money(Number(s.amount))+'</p>'+
+        (s.trialEndsAt?'<p>Teste até '+new Date(s.trialEndsAt).toLocaleDateString("pt-BR")+'</p>':'')+
+        (s.nextPaymentAt?'<p>Próxima cobrança: '+new Date(s.nextPaymentAt).toLocaleDateString("pt-BR")+'</p>':'')+
+        (s.checkoutUrl&&s.status==="PENDING"?'<p><a class="btn p" href="'+esc(s.checkoutUrl)+'">Continuar pagamento</a></p>':'')+
+        (s.status!=="CANCELED"?'<button type="button" class="d" id="cancelSubscription">Cancelar assinatura</button>':'')
+      :'<p class="eyebrow">SEM ASSINATURA</p><p>Escolha um plano para contratar.</p>';
+    $("billingPlans").innerHTML=billingData.plans.length?billingData.plans.map(function(p){
+      var hasCurrent=s&&["PENDING","TRIAL","ACTIVE","OVERDUE","SUSPENDED"].indexOf(s.status)>=0;
+      return '<article class="panel"><p class="eyebrow">'+esc(p.category)+'</p><h2>'+esc(p.name)+'</h2><p>'+esc(p.description||"")+'</p><p><b>'+money(Number(p.monthlyPrice))+'/mês</b>'+(p.annualPrice!=null?' · '+money(Number(p.annualPrice))+'/ano':'')+'</p>'+
+        (p.trialDays?'<p>'+p.trialDays+' dias de teste grátis</p>':'')+'<ul>'+(p.features||[]).map(function(f){return '<li>'+esc(f)+'</li>';}).join("")+'</ul>'+
+        (hasCurrent?'<button type="button" disabled>Já existe uma assinatura</button>':'<label>E-mail para cobrança<input type="email" data-payer-email="'+p.id+'" required></label><div class="acts"><button type="button" class="p" data-checkout="'+p.id+'" data-period="MONTHLY">Assinar mensal</button>'+(p.annualPrice!=null?'<button type="button" data-checkout="'+p.id+'" data-period="ANNUAL">Assinar anual</button>':'')+'</div>')+'</article>';
+    }).join(""):'<div class="empty"><p>Nenhum plano disponível.</p></div>';
+    $("billingPayments").innerHTML=billingData.payments.length?billingData.payments.map(function(p){return '<div class="admin-list-row"><b>'+money(Number(p.amount))+' · '+esc(p.status)+'</b><span>'+esc(p.providerStatus||"")+(p.approvedAt?' · '+new Date(p.approvedAt).toLocaleDateString("pt-BR"):"")+'</span></div>';}).join(""):'<p class="muted">Nenhum pagamento registrado.</p>';
   }
 
   function showPanel(id){
@@ -209,6 +238,21 @@
   document.addEventListener("keydown",function(e){if(e.key==="Escape") closePanel(document.querySelector(".panel.is-active"));});
 
   document.querySelectorAll("[data-tab]").forEach(function(b){ b.onclick=function(){ setTab(b.getAttribute("data-tab")); }; });
+  $("refreshBilling").addEventListener("click",loadBilling);
+  $("billingPlans").addEventListener("click",function(event){
+    var button=event.target.closest("button[data-checkout]");if(!button)return;
+    var planId=button.getAttribute("data-checkout"), email=$("billingPlans").querySelector("[data-payer-email='"+planId+"']");
+    if(!email||!email.reportValidity())return;
+    api("POST","/api/billing/subscription",{planId:planId,billingPeriod:button.getAttribute("data-period"),payerEmail:email.value.trim()})
+      .then(function(result){window.location.assign(result.checkoutUrl);})
+      .catch(function(error){billingNotice("Falha ao iniciar o checkout: "+error.message,true);});
+  });
+  $("currentSubscription").addEventListener("click",function(event){
+    if(event.target.id!=="cancelSubscription")return;
+    if(!window.confirm("Deseja cancelar a assinatura?"))return;
+    api("POST","/api/billing/subscription/cancel",{}).then(function(){billingNotice("Solicitação de cancelamento concluída.");loadBilling();})
+      .catch(function(error){billingNotice("Não foi possível cancelar: "+error.message,true);});
+  });
   document.querySelectorAll("[data-close]").forEach(function(b){ b.onclick=function(){
     var target=b.getAttribute("data-close");
     closePanel($(target==="med"?"medPanel":target==="catalog"?"catalogPanel":"cliPanel"));

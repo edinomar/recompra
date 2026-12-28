@@ -12,14 +12,73 @@
 <body class="admin-page">
   <main class="admin-main">
     <header class="admin-header">
-      <div><p class="eyebrow">ADMINISTRAÇÃO DO SAAS</p><h1>Farmácias e usuários</h1><p class="sub">Cadastre uma farmácia e crie as contas que poderão acessar o sistema.</p></div>
+      <div>
+        <p class="eyebrow">ADMINISTRAÇÃO DO SAAS</p>
+        <h1>Painel do proprietário</h1>
+        <p class="sub">Gerencie estabelecimentos, usuários, planos e acompanhe a operação financeira.</p>
+      </div>
       <button type="button" id="logoutButton">Sair</button>
     </header>
-    <div class="admin-alert" id="adminMessage" role="status" hidden></div>
-    <div class="admin-columns">
+
+    <div class="admin-alert" id="adminMessage" role="status" aria-live="polite" hidden></div>
+
+    <div class="admin-tabs" role="tablist" aria-label="Seções administrativas">
+      <button class="admin-tab is-active" type="button" role="tab" id="tabFinance" aria-selected="true" aria-controls="adminViewFinance" data-admin-tab="finance">
+        <span class="admin-tab-icon" aria-hidden="true">01</span><span><b>Visão financeira</b><small>Billing, planos e webhooks</small></span>
+      </button>
+      <button class="admin-tab" type="button" role="tab" id="tabPharmacies" aria-selected="false" aria-controls="adminViewPharmacies" data-admin-tab="pharmacies" tabindex="-1">
+        <span class="admin-tab-icon" aria-hidden="true">02</span><span><b>Farmácias cadastradas</b><small>Estabelecimentos e vínculos</small></span>
+      </button>
+      <button class="admin-tab" type="button" role="tab" id="tabUsers" aria-selected="false" aria-controls="adminViewUsers" data-admin-tab="users" tabindex="-1">
+        <span class="admin-tab-icon" aria-hidden="true">03</span><span><b>Usuários cadastrados</b><small>Contas e acessos</small></span>
+      </button>
+    </div>
+
+    <section class="admin-tab-panel" id="adminViewFinance" role="tabpanel" aria-labelledby="tabFinance" hidden>
+      <div class="admin-section-heading">
+        <div><p class="eyebrow">BILLING DO SAAS</p><h2>Visão financeira</h2></div>
+        <p>Indicadores consideram pagamentos confirmados e o estado atual das assinaturas.</p>
+      </div>
+      <section class="panel admin-panel admin-overview-panel">
+        <div class="admin-panel-heading"><div><p class="eyebrow">RESUMO DO NEGÓCIO</p><h2>Indicadores</h2></div><span class="admin-live-indicator"><i></i> Dados atuais</span></div>
+        <div id="billingOverview" class="admin-overview-grid"></div>
+      </section>
+
+      <div class="admin-columns admin-finance-columns">
+        <section class="panel admin-panel" id="planFormPanel">
+          <p class="eyebrow">COMERCIALIZAÇÃO</p><h2 id="planFormTitle">Cadastrar plano</h2>
+          <form id="planForm" class="admin-form">
+            <label for="planName">Nome</label><input id="planName" maxlength="120" required>
+            <label for="planDescription">Descrição</label><textarea id="planDescription" maxlength="1000" rows="2"></textarea>
+            <label for="planCategory">Categoria</label><input id="planCategory" maxlength="60" value="STANDARD" required>
+            <label for="planMonthly">Preço mensal (R$)</label><input id="planMonthly" type="number" min="0" step="0.01" required>
+            <label for="planAnnual">Preço anual (R$) <small>(opcional)</small></label><input id="planAnnual" type="number" min="0" step="0.01">
+            <label for="planUsers">Máximo de usuários <small>(vazio = sem limite)</small></label><input id="planUsers" type="number" min="1" step="1">
+            <label for="planClients">Máximo de clientes <small>(vazio = sem limite)</small></label><input id="planClients" type="number" min="1" step="1">
+            <label for="planTrial">Dias de teste grátis</label><input id="planTrial" type="number" min="0" step="1" value="0" required>
+            <label for="planFeatures">Recursos <small>(um por linha)</small></label><textarea id="planFeatures" rows="4"></textarea>
+            <label class="admin-checkbox-label"><input id="planActive" type="checkbox" checked> Plano ativo</label>
+            <div class="admin-form-actions"><button type="submit" class="p" id="planSubmit">Criar plano</button><button type="button" id="cancelPlanEdit" hidden>Cancelar edição</button></div>
+          </form>
+          <h3>Planos cadastrados</h3><div id="planList" class="admin-list"></div>
+        </section>
+
+        <section class="panel admin-panel admin-webhook-panel">
+          <p class="eyebrow">INTEGRAÇÃO</p><h2>Eventos de webhook</h2>
+          <p class="sub">Falhas podem ser reprocessadas depois que a integração estiver disponível.</p>
+          <div id="billingWebhookEvents" class="admin-list"></div>
+        </section>
+      </div>
+    </section>
+
+    <section class="admin-tab-panel" id="adminViewPharmacies" role="tabpanel" aria-labelledby="tabPharmacies" hidden>
+      <div class="admin-section-heading">
+        <div><p class="eyebrow">OPERAÇÃO DA PLATAFORMA</p><h2>Farmácias cadastradas</h2></div>
+        <p>Cadastre estabelecimentos e confira quais usuários estão vinculados a cada farmácia.</p>
+      </div>
       <section class="panel admin-panel">
         <p class="eyebrow">NOVA ORGANIZAÇÃO</p><h2>Cadastrar farmácia</h2>
-        <form id="pharmacyForm" class="admin-form">
+        <form id="pharmacyForm" class="admin-form admin-inline-form">
           <label for="pharmacyName">Nome da farmácia</label>
           <input id="pharmacyName" name="name" maxlength="160" required placeholder="Ex.: Farmácia Central">
           <button type="submit" class="p">Cadastrar farmácia</button>
@@ -27,42 +86,56 @@
         <h3>Farmácias cadastradas</h3>
         <div id="pharmacyList" class="admin-list"></div>
       </section>
-      <section class="panel admin-panel" id="userFormPanel">
-        <p class="eyebrow" id="userFormEyebrow">NOVO ACESSO</p><h2 id="userFormTitle">Cadastrar usuario</h2>
-        <form id="userForm" class="admin-form">
-          <label for="userName">Nome completo</label>
-          <input id="userName" name="name" maxlength="120" required>
-          <label for="userEmail">E-mail de acesso</label>
-          <input id="userEmail" name="email" type="email" maxlength="254" autocomplete="off" required>
-          <div id="createPasswordFields">
-          <label for="userPassword">Senha inicial <small>(mínimo de 12 caracteres)</small></label>
-          <input id="userPassword" name="password" type="password" minlength="12" maxlength="72" autocomplete="new-password" required>
-          </div>
-          <label for="userPharmacy">Farmácia</label>
-          <select id="userPharmacy" name="pharmacyId" required><option value="">Cadastre ou selecione uma farmácia</option></select>
-          <label for="userRole">Perfil</label>
-          <select id="userRole" name="role"><option value="PHARMACY_ADMIN">Administrador da farmácia</option><option value="PHARMACY_USER">Usuário da farmácia</option></select>
-          <div id="userEnabledFields" hidden>
-            <label for="userEnabled">Acesso</label>
-            <select id="userEnabled" name="enabled"><option value="true">Ativo</option><option value="false">Desativado</option></select>
-          </div>
-          <button type="submit" class="p" id="userSubmit">Criar usuário</button>
-          <button type="button" id="cancelUserEdit" hidden>Cancelar edição</button>
-        </form>
-        <h3>Usuários cadastrados</h3>
-        <div id="userList" class="admin-list"></div>
-      </section>
-    </div>
-    <section class="panel reset-dialog" id="resetPasswordPanel" hidden>
-      <p class="eyebrow">SEGURANÇA DA CONTA</p>
-      <h2>Redefinir senha</h2>
-      <p class="sub">Nova senha para <strong id="resetUserName"></strong></p>
-      <form id="resetPasswordForm" class="admin-form">
-        <label for="resetPassword">Nova senha <small>(mínimo de 12 caracteres)</small></label>
-        <input id="resetPassword" type="password" minlength="12" maxlength="72" autocomplete="new-password" required>
-        <div class="acts"><button class="p" type="submit">Salvar nova senha</button><button type="button" id="cancelPasswordReset">Cancelar</button></div>
-      </form>
     </section>
+
+    <section class="admin-tab-panel" id="adminViewUsers" role="tabpanel" aria-labelledby="tabUsers" hidden>
+      <div class="admin-section-heading">
+        <div><p class="eyebrow">ACESSOS DA PLATAFORMA</p><h2>Usuários cadastrados</h2></div>
+        <p>Crie e gerencie contas, perfis e a farmácia a que cada usuário pertence.</p>
+      </div>
+      <div class="admin-columns admin-registration-columns">
+        <section class="panel admin-panel" id="userFormPanel">
+          <p class="eyebrow" id="userFormEyebrow">NOVO ACESSO</p><h2 id="userFormTitle">Cadastrar usuário</h2>
+          <form id="userForm" class="admin-form">
+            <label for="userName">Nome completo</label>
+            <input id="userName" name="name" maxlength="120" required>
+            <label for="userEmail">E-mail de acesso</label>
+            <input id="userEmail" name="email" type="email" maxlength="254" autocomplete="off" required>
+            <div id="createPasswordFields">
+              <label for="userPassword">Senha inicial <small>(mínimo de 12 caracteres)</small></label>
+              <input id="userPassword" name="password" type="password" minlength="12" maxlength="72" autocomplete="new-password" required>
+            </div>
+            <label for="userPharmacy">Farmácia</label>
+            <select id="userPharmacy" name="pharmacyId" required><option value="">Cadastre ou selecione uma farmácia</option></select>
+            <label for="userRole">Perfil</label>
+            <select id="userRole" name="role"><option value="PHARMACY_ADMIN">Administrador da farmácia</option><option value="PHARMACY_USER">Usuário da farmácia</option></select>
+            <div id="userEnabledFields" hidden>
+              <label for="userEnabled">Acesso</label>
+              <select id="userEnabled" name="enabled"><option value="true">Ativo</option><option value="false">Desativado</option></select>
+            </div>
+            <div class="admin-form-actions">
+              <button type="submit" class="p" id="userSubmit">Criar usuário</button>
+              <button type="button" id="cancelUserEdit" hidden>Cancelar edição</button>
+            </div>
+          </form>
+        </section>
+        <section class="panel admin-panel admin-users-list-panel">
+          <p class="eyebrow">CONTAS E ACESSOS</p><h2>Usu&#225;rios cadastrados</h2>
+          <div id="userList" class="admin-list"></div>
+        </section>
+      </div>
+      <section class="panel reset-dialog" id="resetPasswordPanel" hidden>
+        <p class="eyebrow">SEGURANÇA DA CONTA</p>
+        <h2>Redefinir senha</h2>
+        <p class="sub">Nova senha para <strong id="resetUserName"></strong></p>
+        <form id="resetPasswordForm" class="admin-form">
+          <label for="resetPassword">Nova senha <small>(mínimo de 12 caracteres)</small></label>
+          <input id="resetPassword" type="password" minlength="12" maxlength="72" autocomplete="new-password" required>
+          <div class="acts"><button class="p" type="submit">Salvar nova senha</button><button type="button" id="cancelPasswordReset">Cancelar</button></div>
+        </form>
+      </section>
+    </section>
+
   </main>
   <script src="admin.js"></script>
 </body>

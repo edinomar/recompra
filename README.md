@@ -50,6 +50,18 @@ O sistema usa login por e-mail e senha, com senhas armazenadas em hash. O primei
 
 O sistema deve ser publicado atras de HTTPS para uso externo. Nao exponha a porta 8080 diretamente na internet sem um proxy HTTPS.
 
+## Billing SaaS e Mercado Pago
+
+O administrador global gerencia os planos em `/admin.html`. Cada estabelecimento autenticado encontra a contratação e o histórico em **Assinatura**. O checkout usa a API `/preapproval` do Mercado Pago, sem armazenar dados de cartão.
+
+Configure `MP_ACCESS_TOKEN` e `MP_PUBLIC_KEY` no `.env` local. Para processar notificações, configure também `MP_WEBHOOK_SECRET` com a assinatura secreta da aplicação no painel do Mercado Pago e registre a URL pública `https://SEU_DOMINIO/api/webhooks/mercadopago` para eventos de assinatura e pagamentos. `APP_BASE_URL` deve apontar para a URL pública da aplicação para o retorno do checkout.
+
+Durante a migração, `BILLING_ALLOW_UNSUBSCRIBED=true` mantém o acesso das farmácias existentes que ainda não têm assinatura; assinaturas já iniciadas passam pelas regras de status e pelo período de tolerância `BILLING_GRACE_DAYS`. Depois de atribuir plano ou trial a todos os tenants existentes, configure `BILLING_ALLOW_UNSUBSCRIBED=false` para exigir contratação.
+
+## Logs da aplicação
+
+O console mostra eventos de login, alterações de cadastro, rotina de lembretes, mudanças de assinatura, webhooks e erros de API. As mensagens normais usam IDs de usuário, estabelecimento e registro para facilitar a correlação e omitem senhas, tokens, telefones, nomes e dados de cartão. Logs informativos de Spring, Hibernate, Flyway e pool de conexões ficam reduzidos; falhas de inicialização e erros da aplicação continuam aparecendo.
+
 ## Estrutura
 - `src/main/java/.../` API REST (`/api/clients`, `/api/medications`, `/api/medication-catalog`, `/api/reminders/run`) e agendador
 - Cadastre medicamentos reutilizáveis no catálogo por `POST /api/medication-catalog`

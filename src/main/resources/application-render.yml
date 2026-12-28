@@ -1,4 +1,6 @@
 spring:
+  main:
+    banner-mode: off
   datasource:
     url: ${DB_URL:jdbc:postgresql://localhost:5432/recompra}
     username: ${DB_USER:recompra}
@@ -21,6 +23,22 @@ management:
       exposure:
         include: health
 
+logging:
+  level:
+    root: WARN
+    br.com.redenova.recompra: INFO
+    org.springframework.security: WARN
+    org.springframework.web: WARN
+    org.springframework.boot: WARN
+    org.hibernate: WARN
+    org.hibernate.SQL: OFF
+    org.hibernate.orm.jdbc.bind: OFF
+    org.flywaydb: WARN
+    com.zaxxer.hikari: WARN
+    org.apache.catalina: WARN
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [%thread] %logger{36} - %msg%n"
+
 recompra:
   timezone: ${TZ_APP:America/Sao_Paulo}
   bootstrap-admin:
@@ -36,3 +54,12 @@ recompra:
     token: ${WHATSAPP_TOKEN:}
     template: ${WHATSAPP_TEMPLATE:lembrete_recompra}
     language: ${WHATSAPP_LANGUAGE:pt_BR}
+  mercadopago:
+    access-token: ${MP_ACCESS_TOKEN:}
+    public-key: ${MP_PUBLIC_KEY:}
+    webhook-secret: ${MP_WEBHOOK_SECRET:}
+    base-url: ${MP_BASE_URL:https://api.mercadopago.com}
+  app-base-url: ${APP_BASE_URL:http://localhost:8080}
+  billing:
+    allow-unsubscribed: ${BILLING_ALLOW_UNSUBSCRIBED:true}
+    grace-days: ${BILLING_GRACE_DAYS:7}

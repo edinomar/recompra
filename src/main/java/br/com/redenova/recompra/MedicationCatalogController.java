@@ -2,6 +2,8 @@ package br.com.redenova.recompra;
 
 import jakarta.validation.Valid;
 import java.util.List;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -12,6 +14,7 @@ import org.springframework.web.server.ResponseStatusException;
 @RestController
 @RequestMapping("/api/medication-catalog")
 public class MedicationCatalogController {
+    private static final Logger log = LoggerFactory.getLogger(MedicationCatalogController.class);
     private final MedicationCatalogRepository repo;
 
     public MedicationCatalogController(MedicationCatalogRepository repo) {
@@ -29,7 +32,9 @@ public class MedicationCatalogController {
         MedicationCatalogItem item = new MedicationCatalogItem();
         item.pharmacyId = user.pharmacyId();
         item.copyEditableFieldsFrom(in);
-        return repo.save(item);
+        MedicationCatalogItem saved = repo.save(item);
+        log.info("Item de catálogo criado. pharmacyId={} catalogItemId={}", user.pharmacyId(), saved.id);
+        return saved;
     }
 
     @PutMapping("/{id}")
@@ -38,7 +43,9 @@ public class MedicationCatalogController {
         MedicationCatalogItem item = repo.findByIdAndPharmacyId(id, user.pharmacyId())
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
         item.copyEditableFieldsFrom(in);
-        return repo.save(item);
+        MedicationCatalogItem saved = repo.save(item);
+        log.info("Item de catálogo atualizado. pharmacyId={} catalogItemId={}", user.pharmacyId(), saved.id);
+        return saved;
     }
 
     @DeleteMapping("/{id}")
@@ -46,6 +53,7 @@ public class MedicationCatalogController {
         MedicationCatalogItem item = repo.findByIdAndPharmacyId(id, user.pharmacyId())
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
         repo.delete(item);
+        log.info("Item de catálogo removido. pharmacyId={} catalogItemId={}", user.pharmacyId(), id);
         return ResponseEntity.noContent().build();
     }
 }

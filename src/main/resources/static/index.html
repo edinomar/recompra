@@ -19,6 +19,7 @@
       <button role="tab" data-tab="home" id="tabHome"><span class="nav-icon" aria-hidden="true">&#9635;</span> Vis&#227;o geral</button>
       <button role="tab" data-tab="meds" id="tabMeds"><span class="nav-icon" aria-hidden="true">&#43;</span> Cat&#225;logo</button>
       <button role="tab" data-tab="clients" id="tabClients"><span class="nav-icon" aria-hidden="true">&#9823;</span> Clientes</button>
+      <button role="tab" data-tab="billing" id="tabBilling"><span class="nav-icon" aria-hidden="true">&#36;</span> Assinatura</button>
     </nav>
     <div class="sidebar-note"><span class="status-dot"></span> Acompanhamento ativo<small>Estoque e recompra em um s&#243; lugar</small></div>
   </aside>
@@ -127,6 +128,15 @@
       </form>
     </section>
     <div id="cliList"></div>
+  </section>
+  <section class="view" id="viewBilling" hidden>
+    <div class="bar"><div><p class="eyebrow">PLANO DO ESTABELECIMENTO</p><h2 style="font-size:1.15rem;margin:0">Assinatura e pagamentos</h2></div><button type="button" id="refreshBilling">Atualizar</button></div>
+    <div id="billingMessage" class="admin-alert" role="status" hidden></div>
+    <section class="panel" id="currentSubscriptionPanel"><div id="currentSubscription"></div></section>
+    <h2 style="font-size:1.15rem;margin:22px 0 12px">Planos disponíveis</h2>
+    <div id="billingPlans" class="admin-columns"></div>
+    <h2 style="font-size:1.15rem;margin:22px 0 12px">Histórico de pagamentos</h2>
+    <div id="billingPayments" class="admin-list"></div>
   </section>
 </main>
 </div>

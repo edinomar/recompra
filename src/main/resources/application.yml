@@ -1,8 +1,12 @@
 spring:
+  main:
+    banner-mode: off
+  config:
+    import: optional:file:./.env[.properties]
   datasource:
     url: ${DB_URL:jdbc:postgresql://localhost:5432/recompra}
     username: ${DB_USER:recompra}
-    password: Eloa#132478
+    password: ${DB_PASSWORD:}
   jpa:
     hibernate:
       ddl-auto: none
@@ -19,11 +23,27 @@ management:
       exposure:
         include: health
 
+logging:
+  level:
+    root: WARN
+    br.com.redenova.recompra: INFO
+    org.springframework.security: WARN
+    org.springframework.web: WARN
+    org.springframework.boot: WARN
+    org.hibernate: WARN
+    org.hibernate.SQL: OFF
+    org.hibernate.orm.jdbc.bind: OFF
+    org.flywaydb: WARN
+    com.zaxxer.hikari: WARN
+    org.apache.catalina: WARN
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [%thread] %logger{36} - %msg%n"
+
 recompra:
   bootstrap-admin:
-    email: edinomarbernardes@gmail.com
-    name: edinomar
-    password: Eloa#13247813
+    email: ${SYSTEM_ADMIN_EMAIL:}
+    name: ${SYSTEM_ADMIN_NAME:Administrador do sistema}
+    password: ${SYSTEM_ADMIN_PASSWORD:}
   timezone: ${TZ_APP:America/Sao_Paulo}
   reminder:
     cron: ${REMINDER_CRON:0 0 9 * * *}
@@ -34,3 +54,12 @@ recompra:
     token: ${WHATSAPP_TOKEN:}
     template: ${WHATSAPP_TEMPLATE:lembrete_recompra}
     language: ${WHATSAPP_LANGUAGE:pt_BR}
+  mercadopago:
+    access-token: ${MP_ACCESS_TOKEN:}
+    public-key: ${MP_PUBLIC_KEY:}
+    webhook-secret: ${MP_WEBHOOK_SECRET:}
+    base-url: ${MP_BASE_URL:https://api.mercadopago.com}
+  app-base-url: ${APP_BASE_URL:http://localhost:8080}
+  billing:
+    allow-unsubscribed: ${BILLING_ALLOW_UNSUBSCRIBED:true}
+    grace-days: ${BILLING_GRACE_DAYS:7}

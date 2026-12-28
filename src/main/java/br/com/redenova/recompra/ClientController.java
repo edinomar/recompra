@@ -6,6 +6,8 @@ import java.time.ZoneId;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -17,6 +19,7 @@ import org.springframework.web.server.ResponseStatusException;
 @RestController
 @RequestMapping("/api/clients")
 public class ClientController {
+    private static final Logger log = LoggerFactory.getLogger(ClientController.class);
     private final ClientRepository repo;
     private final MedicationRepository medications;
     private final MedicationCatalogRepository catalog;
@@ -43,6 +46,7 @@ public class ClientController {
         copy(c, in);
         repo.save(c);
         associateMedications(c, in.medications());
+        log.info("Cliente cadastrado. pharmacyId={} clientId={} linkedMedications={}", c.pharmacyId, c.id, c.medications.size());
         return c;
     }
 
@@ -53,6 +57,7 @@ public class ClientController {
         Client c = repo.findByIdAndPharmacyId(id, user.pharmacyId()).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
         copy(c, in);
         associateMedications(c, in.medications());
+        log.info("Cliente atualizado. pharmacyId={} clientId={} linkedMedications={}", c.pharmacyId, c.id, c.medications.size());
         return repo.save(c);
     }
 
@@ -63,6 +68,7 @@ public class ClientController {
         Client client = repo.findByIdAndPharmacyId(id, user.pharmacyId()).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
         Medication medication = addMedication(client, assignment);
         repo.save(client);
+        log.info("Medicamento vinculado ao cliente. pharmacyId={} clientId={} medicationId={}", user.pharmacyId(), client.id, medication.id);
         return medication;
     }
 
@@ -70,6 +76,7 @@ public class ClientController {
     public ResponseEntity<Void> delete(@PathVariable String id, @AuthenticationPrincipal AuthenticatedUser user) {
         Client client = repo.findByIdAndPharmacyId(id, user.pharmacyId()).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
         repo.delete(client);
+        log.info("Cliente removido. pharmacyId={} clientId={}", user.pharmacyId(), id);
         return ResponseEntity.noContent().build();
     }
 

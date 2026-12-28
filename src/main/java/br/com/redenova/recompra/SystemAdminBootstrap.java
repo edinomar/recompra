@@ -1,6 +1,8 @@
 package br.com.redenova.recompra;
 
 import java.util.Locale;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
@@ -9,6 +11,7 @@ import org.springframework.stereotype.Component;
 
 @Component
 public class SystemAdminBootstrap implements ApplicationRunner {
+    private static final Logger log = LoggerFactory.getLogger(SystemAdminBootstrap.class);
     private final UserAccountRepository users;
     private final PasswordEncoder passwords;
     private final String email;
@@ -38,5 +41,6 @@ public class SystemAdminBootstrap implements ApplicationRunner {
         admin.passwordHash = passwords.encode(password);
         admin.role = "SYSTEM_ADMIN";
         users.save(admin);
+        log.info("Administrador inicial criado. userId={}", admin.id);
     }
 }

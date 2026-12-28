@@ -1,0 +1,14 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "type": "java",
+      "name": "Recompra (ambiente local)",
+      "request": "launch",
+      "mainClass": "br.com.redenova.recompra.RecompraApplication",
+      "projectName": "recompra",
+      "cwd": "${workspaceFolder}",
+      "envFile": "${workspaceFolder}/.env"
+    }
+  ]
+}

@@ -6,6 +6,8 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import java.util.List;
 import java.util.Locale;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.transaction.annotation.Transactional;
@@ -21,6 +23,7 @@ import org.springframework.web.server.ResponseStatusException;
 @RestController
 @RequestMapping("/api/admin")
 public class AdminController {
+    private static final Logger log = LoggerFactory.getLogger(AdminController.class);
     private final PharmacyRepository pharmacies;
     private final UserAccountRepository users;
     private final PasswordEncoder passwords;
@@ -42,6 +45,7 @@ public class AdminController {
         Pharmacy pharmacy = new Pharmacy();
         pharmacy.name = request.name().trim();
         pharmacies.save(pharmacy);
+        log.info("Estabelecimento cadastrado pelo administrador. pharmacyId={}", pharmacy.id);
         return new PharmacyResponse(pharmacy.id, pharmacy.name);
     }
 
@@ -70,6 +74,7 @@ public class AdminController {
         user.role = request.role();
         user.pharmacyId = pharmacy.id;
         users.save(user);
+        log.info("Usuário cadastrado pelo administrador. userId={} pharmacyId={} role={}", user.id, user.pharmacyId, user.role);
         return toResponse(user);
     }
 
@@ -95,7 +100,10 @@ public class AdminController {
         user.role = request.role();
         user.pharmacyId = pharmacy.id;
         user.enabled = request.enabled();
-        return toResponse(users.save(user));
+        UserAccount saved = users.save(user);
+        log.info("Usuário atualizado pelo administrador. userId={} pharmacyId={} role={} enabled={}",
+            saved.id, saved.pharmacyId, saved.role, saved.enabled);
+        return toResponse(saved);
     }
 
     @PostMapping("/users/{id}/reset-password")
@@ -105,6 +113,7 @@ public class AdminController {
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Usuário não encontrado"));
         user.passwordHash = passwords.encode(request.password());
         users.save(user);
+        log.info("Senha redefinida pelo administrador. userId={}", user.id);
     }
 
     private UserResponse toResponse(UserAccount user) {
