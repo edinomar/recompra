@@ -23,7 +23,8 @@ docker compose exec db pg_dump -U recompra recompra > backup.sql   # backup
 
 - `dev` e o padrao para uso local: PostgreSQL `recompra`, WhatsApp em modo `log` e retorno local.
 - `test` usa o banco separado `recompra_test`, desativa lembretes agendados e nao chama integracoes externas. Crie esse banco antes de iniciar o perfil. Fora do Docker, configure `DB_URL_TEST`, `DB_USER_TEST` e `DB_PASSWORD_TEST`; no Docker Compose, use `DB_URL_TEST_DOCKER` se precisar mudar a URL interna. No Docker Compose, crie o banco com `docker compose exec db createdb -U recompra recompra_test`.
-- `prod` exige `DB_URL`, `DB_USER`, `DB_PASSWORD` e `APP_BASE_URL`. Use uma URL publica HTTPS em `APP_BASE_URL` para o retorno do Mercado Pago.
+- `prod` exige `DB_URL`, `DB_USER` e `DB_PASSWORD`. `APP_BASE_URL` usa `https://recompra-rcpw.onrender.com` por padrao; configure outra URL publica HTTPS se o dominio mudar.
+  `DB_URL` usa o formato JDBC `jdbc:postgresql://HOST:5432/DB`; se o Render fornecer `postgresql://usuario:senha@host/db`, passe host e banco para `DB_URL` e configure usuario/senha em `DB_USER`/`DB_PASSWORD`. Nao coloque a senha dentro de `DB_URL`.
 - No Render, configure `SPRING_PROFILES_ACTIVE=prod`. O perfil legado `render` tambem ativa `prod`.
 - No Docker Compose, selecione `dev`, `test` ou `prod` pela variavel `SPRING_PROFILES_ACTIVE` no `.env`. Fora do Docker, defina a variavel no ambiente antes de iniciar a aplicacao.
 
@@ -62,7 +63,7 @@ O sistema deve ser publicado atras de HTTPS para uso externo. Nao exponha a port
 
 O administrador global gerencia os planos em `/admin.html`. Cada estabelecimento autenticado encontra a contratação e o histórico em **Assinatura**. O checkout usa a API `/preapproval` do Mercado Pago, sem armazenar dados de cartão.
 
-Configure `MP_ACCESS_TOKEN` e `MP_PUBLIC_KEY` no `.env` local. Para processar notificações, configure também `MP_WEBHOOK_SECRET` com a assinatura secreta da aplicação no painel do Mercado Pago e registre a URL pública `https://SEU_DOMINIO/api/webhooks/mercadopago` para eventos de assinatura e pagamentos. `APP_BASE_URL` deve apontar para a URL pública da aplicação para o retorno do checkout.
+Configure `MP_ACCESS_TOKEN` e `MP_PUBLIC_KEY` no `.env` local. Para processar notificações, configure também `MP_WEBHOOK_SECRET` com a assinatura secreta da aplicação no painel do Mercado Pago e registre a URL pública `https://recompra-rcpw.onrender.com/api/webhooks/mercadopago` para eventos de assinatura e pagamentos. `APP_BASE_URL` deve apontar para a URL pública da aplicação para o retorno do checkout.
 
 Durante a migração, `BILLING_ALLOW_UNSUBSCRIBED=true` mantém o acesso das farmácias existentes que ainda não têm assinatura; assinaturas já iniciadas passam pelas regras de status e pelo período de tolerância `BILLING_GRACE_DAYS`. Depois de atribuir plano ou trial a todos os tenants existentes, configure `BILLING_ALLOW_UNSUBSCRIBED=false` para exigir contratação.
 

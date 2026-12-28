@@ -1,5 +1,6 @@
-# Producao: DB_URL, DB_USER, DB_PASSWORD e APP_BASE_URL sao obrigatorios.
-# APP_BASE_URL deve ser a URL publica HTTPS do app para o retorno do checkout; nunca use localhost.
+# Producao: DB_URL, DB_USER e DB_PASSWORD sao obrigatorios. APP_BASE_URL tem o dominio Render como padrao.
+# DB_URL deve ser jdbc:postgresql://HOST:5432/DB; mantenha usuario e senha nas variaveis separadas.
+# APP_BASE_URL deve ser uma URL publica HTTPS para o retorno do checkout; sobrescreva se o dominio mudar.
 # O bloqueio de estabelecimentos sem assinatura fica ativo por padrao; sobrescreva apenas durante uma migracao planejada.
 spring:
   datasource:
@@ -21,7 +22,7 @@ recompra:
   environment-label: production
   profile-label: prod
   database-label: "${DB_DISPLAY_NAME:PostgreSQL configured by DB_URL}"
-  app-base-url: ${APP_BASE_URL}
+  app-base-url: ${APP_BASE_URL:https://recompra-rcpw.onrender.com}
   billing:
     allow-unsubscribed: ${BILLING_ALLOW_UNSUBSCRIBED:false}
   whatsapp:
