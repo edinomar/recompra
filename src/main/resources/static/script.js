@@ -238,22 +238,30 @@
   function renderBilling(){
     var s=billingData.subscription;
     if(s&&s.status==="NONE")s=null;
+    var statusClass=s?" billing-status-"+String(s.status||"").toLowerCase():"";
     $("currentSubscription").innerHTML=s
-      ?'<p class="eyebrow">ASSINATURA ATUAL</p><h2>'+esc(s.planName)+'</h2><p>Status: <b>'+esc(s.status)+'</b> · '+esc(s.billingPeriod==="ANNUAL"?"Anual":"Mensal")+' · '+money(Number(s.amount))+'</p>'+
-        (s.trialEndsAt?'<p>Teste até '+new Date(s.trialEndsAt).toLocaleDateString("pt-BR")+'</p>':'')+
-        (s.nextPaymentAt?'<p>Próxima cobrança: '+new Date(s.nextPaymentAt).toLocaleDateString("pt-BR")+'</p>':'')+
-        (s.checkoutUrl&&s.status==="PENDING"?'<p><a class="btn p" href="'+esc(s.checkoutUrl)+'">Continuar pagamento</a></p>':'')+
-        (s.status!=="CANCELED"?'<button type="button" class="d" id="cancelSubscription">Cancelar assinatura</button>':'')
-      :'<p class="eyebrow">SEM ASSINATURA</p><p>Escolha um plano para contratar.</p>';
+      ?'<div class="billing-current-content"><div><p class="eyebrow">ASSINATURA ATUAL</p><h2>'+esc(s.planName)+'</h2><p class="billing-current-detail">'+esc(s.billingPeriod==="ANNUAL"?"Plano anual":"Plano mensal")+' <span>&middot;</span> '+money(Number(s.amount))+'</p>'+
+        (s.trialEndsAt?'<p class="billing-current-detail">Teste at\u00e9 '+new Date(s.trialEndsAt).toLocaleDateString("pt-BR")+'</p>':'')+
+        (s.nextPaymentAt?'<p class="billing-current-detail">Pr\u00f3xima cobran\u00e7a em '+new Date(s.nextPaymentAt).toLocaleDateString("pt-BR")+'</p>':'')+'</div><div class="billing-current-actions"><span class="billing-status'+statusClass+'">'+esc(s.status)+'</span>'+
+        (s.checkoutUrl&&s.status==="PENDING"?'<a class="btn p" href="'+esc(s.checkoutUrl)+'">Continuar pagamento</a>':'')+
+        (s.status!=="CANCELED"?'<button type="button" class="d" id="cancelSubscription">Cancelar assinatura</button>':'')+'</div></div>'
+      :'<div class="billing-empty-current"><span class="billing-empty-icon" aria-hidden="true">&#10003;</span><div><p class="eyebrow">PRONTO PARA CRESCER?</p><h2>Escolha seu plano</h2><p>Selecione a op\u00e7\u00e3o que combina com o momento da sua farm\u00e1cia.</p></div></div>';
     $("billingPlans").innerHTML=billingData.plans.length?billingData.plans.map(function(p){
       var hasCurrent=s&&["PENDING","TRIAL","ACTIVE","OVERDUE","SUSPENDED"].indexOf(s.status)>=0;
-      return '<article class="panel"><p class="eyebrow">'+esc(p.category)+'</p><h2>'+esc(p.name)+'</h2><p>'+esc(p.description||"")+'</p><p><b>'+money(Number(p.monthlyPrice))+'/mês</b>'+(p.annualPrice!=null?' · '+money(Number(p.annualPrice))+'/ano':'')+'</p>'+
-        (p.trialDays?'<p>'+p.trialDays+' dias de teste grátis</p>':'')+'<ul>'+(p.features||[]).map(function(f){return '<li>'+esc(f)+'</li>';}).join("")+'</ul>'+
-        (hasCurrent?'<button type="button" disabled>Já existe uma assinatura</button>':'<label>E-mail para cobrança<input type="email" data-payer-email="'+p.id+'" required></label><div class="acts"><button type="button" class="p" data-checkout="'+p.id+'" data-period="MONTHLY">Assinar mensal</button>'+(p.annualPrice!=null?'<button type="button" data-checkout="'+p.id+'" data-period="ANNUAL">Assinar anual</button>':'')+'</div>')+'</article>';
-    }).join(""):'<div class="empty"><p>Nenhum plano disponível.</p></div>';
-    $("billingPayments").innerHTML=billingData.payments.length?billingData.payments.map(function(p){return '<div class="admin-list-row"><b>'+money(Number(p.amount))+' · '+esc(p.status)+'</b><span>'+esc(p.providerStatus||"")+(p.approvedAt?' · '+new Date(p.approvedAt).toLocaleDateString("pt-BR"):"")+'</span></div>';}).join(""):'<p class="muted">Nenhum pagamento registrado.</p>';
+      var annualAmount=Number(p.annualPrice), monthlyAmount=Number(p.monthlyPrice);
+      var savingPercent=p.annualPrice!=null&&monthlyAmount>0&&annualAmount<monthlyAmount*12?Math.round((1-annualAmount/(monthlyAmount*12))*100):0;
+      var badges=(p.trialDays?'<span class="billing-plan-badge">'+p.trialDays+' dias gr\u00e1tis</span>':'')+
+        (savingPercent?'<span class="billing-plan-badge billing-saving-badge">Economize '+savingPercent+'% no anual</span>':'');
+      var annualPrice=p.annualPrice!=null?'<div class="billing-annual-price"><span>Plano anual</span><b>'+money(annualAmount)+'<small>/ano</small></b></div>':'';
+      var features=(p.features||[]).map(function(f){return '<li>'+esc(f)+'</li>';}).join("");
+      var actions=hasCurrent?'<button type="button" class="billing-plan-locked" disabled>J\u00e1 existe uma assinatura</button>':
+        '<label class="billing-email">E-mail para cobran\u00e7a<input type="email" data-payer-email="'+esc(p.id)+'" placeholder="voce@exemplo.com" required></label><div class="billing-plan-actions"><button type="button" class="p" data-checkout="'+esc(p.id)+'" data-period="MONTHLY">Assinar mensal</button>'+
+        (p.annualPrice!=null?'<button type="button" class="billing-annual-button" data-checkout="'+esc(p.id)+'" data-period="ANNUAL">Assinar anual</button>':'')+'</div>';
+      return '<article class="billing-plan-card"><div class="billing-plan-badges"><span class="billing-plan-category">'+esc(p.category||"PLANO")+'</span>'+badges+'</div><h3>'+esc(p.name)+'</h3><p class="billing-plan-description">'+esc(p.description||"")+'</p><div class="billing-monthly-price"><b>'+money(monthlyAmount)+'</b><span>/m\u00eas</span></div>'+annualPrice+
+        '<ul class="billing-features">'+features+'</ul>'+actions+'</article>';
+    }).join(""):'<div class="empty"><p>Nenhum plano dispon\u00edvel.</p></div>';
+    $("billingPayments").innerHTML=billingData.payments.length?billingData.payments.map(function(p){return '<div class="admin-list-row"><b>'+money(Number(p.amount))+' &middot; '+esc(p.status)+'</b><span>'+esc(p.providerStatus||"")+(p.approvedAt?' &middot; '+new Date(p.approvedAt).toLocaleDateString("pt-BR"):"")+'</span></div>';}).join(""):'<p class="muted">Nenhum pagamento dispon\u00edvel.</p>';
   }
-
   function showPanel(id){
     var panel=$(id);
     document.querySelectorAll(".panel").forEach(function(item){item.classList.remove("is-active");});

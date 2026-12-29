@@ -5,6 +5,7 @@
 <title>Recompra de medicamentos | Drogarias RedeNova</title>
 <meta name="claude:search" content="Painel da Drogarias RedeNova para acompanhar a recompra de medicamentos de uso contínuo dos clientes. Cadastre clientes, vincule cada medicamento a um cliente e veja quando o estoque dele acaba, com aviso por WhatsApp. Visual em azul-marinho, vermelho e azul-claro, como a logo da rede.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="icon" type="image/x-icon" href="/img/favicon.ico">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;800&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
@@ -131,11 +132,11 @@
     <div id="cliList"></div>
   </section>
   <section class="view" id="viewBilling" hidden>
-    <div class="bar"><div><p class="eyebrow">PLANO DO ESTABELECIMENTO</p><h2 style="font-size:1.15rem;margin:0">Assinatura e pagamentos</h2></div><button type="button" id="refreshBilling">Atualizar</button></div>
+    <div class="bar billing-page-heading"><div><p class="eyebrow">PLANO DO ESTABELECIMENTO</p><h2 style="font-size:1.15rem;margin:0">Assinatura e pagamentos</h2><p class="sub">Escolha o plano ideal para organizar e acompanhar suas recompras.</p></div><button type="button" id="refreshBilling">Atualizar</button></div>
     <div id="billingMessage" class="admin-alert" role="status" hidden></div>
-    <section class="panel" id="currentSubscriptionPanel"><div id="currentSubscription"></div></section>
-    <h2 style="font-size:1.15rem;margin:22px 0 12px">Planos disponíveis</h2>
-    <div id="billingPlans" class="admin-columns"></div>
+    <section class="panel billing-current-panel" id="currentSubscriptionPanel"><div id="currentSubscription"></div></section>
+    <div class="billing-section-heading"><div><p class="eyebrow">PLANOS PARA CRESCER</p><h2>Encontre seu pr&#243;ximo passo</h2></div><p>Recursos para simplificar sua rotina e cuidar melhor dos seus clientes.</p></div>
+    <div id="billingPlans" class="billing-plan-grid"></div>
     <h2 style="font-size:1.15rem;margin:22px 0 12px">Histórico de pagamentos</h2>
     <div id="billingPayments" class="admin-list"></div>
   </section>

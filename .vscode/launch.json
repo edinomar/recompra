@@ -3,6 +3,13 @@
   "configurations": [
     {
       "type": "java",
+      "name": "RecompraApplication",
+      "request": "launch",
+      "mainClass": "br.com.redenova.recompra.RecompraApplication",
+      "projectName": "br.com.redenova-recompra"
+    },
+    {
+      "type": "java",
       "name": "Recompra (ambiente local)",
       "request": "launch",
       "mainClass": "br.com.redenova.recompra.RecompraApplication",

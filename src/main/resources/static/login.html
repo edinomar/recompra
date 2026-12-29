@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="icon" type="image/x-icon" href="/img/favicon.ico">
   <title>Entrar | Recompra RedeNova</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -11,10 +12,14 @@
 </head>
 <body class="auth-page">
   <main style="margin-left: 0px;" class="auth-card">
-    <div class="auth-brand"><img src="./img/images.jpg" alt="Drogarias RedeNova"></div>
-    <p class="eyebrow">ACESSO AO SISTEMA</p>
-    <h1>Bem-vindo</h1>
-    <p class="auth-copy">Entre com seu e-mail e senha para continuar.</p>
+    <div class="auth-intro">
+      <div class="auth-intro-copy">
+        <p class="eyebrow">ACESSO AO SISTEMA</p>
+        <h1>Bem-vindo</h1>
+        <p class="auth-copy">Entre com seu e-mail e senha para continuar.</p>
+      </div>
+      <div class="auth-brand"><img src="./img/images.jpg" alt="Drogarias RedeNova"></div>
+    </div>
     <div class="auth-alert" id="loginError" role="alert" hidden>E-mail ou senha inválidos. Tente novamente.</div>
     <div class="auth-alert success" id="logoutMessage" role="status" hidden>Sua sessão foi encerrada.</div>
     <form action="/login" method="post" id="loginForm">
