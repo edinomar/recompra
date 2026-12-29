@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="icon" type="image/x-icon" href="/img/favicon.ico">
+  <link rel="stylesheet" href="/style.css">
+  <title>Criar conta | RedeNova</title>
+  <style>
+    .register-card{width:min(100%,520px)}.register-brand{display:flex;align-items:center;gap:10px;margin-bottom:21px;color:var(--ink);font:800 .9rem Manrope,sans-serif;letter-spacing:.04em}.register-brand img{width:46px;height:46px;object-fit:contain;border:1px solid var(--line);border-radius:12px}.register-brand span span{color:var(--brand)}.register-card h1{font:800 1.65rem Manrope,sans-serif;letter-spacing:-.04em}.register-copy{margin:6px 0 19px;color:var(--muted);font-size:.85rem}.register-card label{margin-top:12px}.register-card input{margin-top:5px}.register-submit{width:100%;margin-top:18px}.register-back{margin:15px 0 0;text-align:center;font-size:.76rem}.register-back a{color:var(--brand);font-weight:700;text-decoration:none}.register-alert{display:none;margin:0 0 14px;padding:10px 12px;border:1px solid #f0cbc7;border-radius:8px;background:#fff0ee;color:#a33d38;font-size:.8rem}.register-alert.visible{display:block}.register-alert.success{border-color:#cfe7d9;background:#eaf6ef;color:#287459}
+  </style>
+</head>
+<body class="auth-page">
+  <main class="auth-card register-card">
+    <a class="register-brand" href="/landing.html"><img src="/img/images.jpg" alt=""><span>REDE<span>NOVA</span></span></a>
+    <p class="eyebrow">NOVO ESTABELECIMENTO</p>
+    <h1>Crie sua conta</h1>
+    <p class="register-copy">Cadastre sua farmácia para começar a acompanhar as recompras. Depois, entre no sistema para continuar.</p>
+    <div id="registerMessage" class="register-alert" role="alert"></div>
+    <form id="registerForm">
+      <label for="pharmacyName">Nome da farmácia</label>
+      <input id="pharmacyName" name="pharmacyName" maxlength="160" autocomplete="organization" required>
+      <label for="name">Seu nome</label>
+      <input id="name" name="name" maxlength="120" autocomplete="name" required>
+      <label for="email">E-mail de acesso</label>
+      <input id="email" name="email" type="email" maxlength="254" autocomplete="email" required>
+      <label for="password">Senha <small>(mínimo de 12 caracteres)</small></label>
+      <input id="password" name="password" type="password" minlength="12" maxlength="72" autocomplete="new-password" required>
+      <label for="passwordConfirm">Confirme a senha</label>
+      <input id="passwordConfirm" name="passwordConfirm" type="password" minlength="12" maxlength="72" autocomplete="new-password" required>
+      <button class="p register-submit" id="registerButton" type="submit">Criar conta</button>
+    </form>
+    <p class="register-back">J&aacute; tem uma conta? <a href="/login.html">Entrar</a></p>
+  </main>
+  <script src="/registration.js"></script>
+</body>
+</html>

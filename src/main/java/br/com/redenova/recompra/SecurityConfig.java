@@ -32,7 +32,7 @@ public class SecurityConfig {
                 .csrfTokenRequestHandler(new CsrfTokenRequestAttributeHandler())
                 .ignoringRequestMatchers("/api/webhooks/mercadopago"))
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/login.html", "/login.js", "/login", "/api/auth/csrf", "/style.css", "/script.js", "/img/**").permitAll()
+                .requestMatchers("/login.html", "/login.js", "/login", "/landing.html", "/cadastro.html", "/registration.js", "/api/public/registration", "/api/billing/plans", "/api/auth/csrf", "/style.css", "/script.js", "/img/**").permitAll()
                 .requestMatchers("/api/webhooks/mercadopago").permitAll()
                 .requestMatchers("/admin.html", "/api/admin/**").hasRole("SYSTEM_ADMIN")
                 .requestMatchers("/api/pharmacy/users/**").hasRole("PHARMACY_ADMIN")

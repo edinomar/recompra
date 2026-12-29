@@ -58,8 +58,12 @@
     var daysLeft=Math.floor(remaining/m.perDay);
     var runOut=addDays(today(),daysLeft);
     var level= daysLeft<=m.alertDays ? "red" : (daysLeft<=m.alertDays*2 ? "soon" : "ok");
+    var startingDays=m.stock/m.perDay;
+    var daysUntilPurchaseDeadline=startingDays-m.alertDays;
+    var elapsedTowardDeadline=startingDays-daysLeft;
+    var pct=daysUntilPurchaseDeadline<=0?100:Math.max(0,Math.min(100,Math.round(elapsedTowardDeadline/daysUntilPurchaseDeadline*100)));
     return {remaining:remaining,daysLeft:daysLeft,runOut:runOut,buyBy:addDays(runOut,-m.alertDays),level:level,
-            pct:Math.min(100,Math.round(daysLeft/(m.boxQty/m.perDay)*100))};
+            pct:pct};
   }
   function label(c){ return c.daysLeft===0?"Acabou":c.level==="red"?"Comprar agora":c.level==="soon"?"Comprar em breve":"Estoque em dia"; }
   function wa(cl,m,c){
@@ -249,7 +253,7 @@
       :'<div class="billing-empty-current"><span class="billing-empty-icon" aria-hidden="true">&#10003;</span><div><p class="eyebrow">PRONTO PARA CRESCER?</p><h2>Escolha seu plano</h2><p>Selecione a op\u00e7\u00e3o que combina com o momento da sua farm\u00e1cia.</p></div></div>';
     $("billingPlans").innerHTML=billingData.plans.length?billingData.plans.map(function(p){
       var hasCurrent=s&&["PENDING","TRIAL","ACTIVE","OVERDUE","SUSPENDED"].indexOf(s.status)>=0;
-      var annualAmount=Number(p.annualPrice), monthlyAmount=Number(p.monthlyPrice);
+      var annualAmount=Number(p.annualPrice),monthlyAmount=Number(p.monthlyPrice);
       var savingPercent=p.annualPrice!=null&&monthlyAmount>0&&annualAmount<monthlyAmount*12?Math.round((1-annualAmount/(monthlyAmount*12))*100):0;
       var badges=(p.trialDays?'<span class="billing-plan-badge">'+p.trialDays+' dias gr\u00e1tis</span>':'')+
         (savingPercent?'<span class="billing-plan-badge billing-saving-badge">Economize '+savingPercent+'% no anual</span>':'');
@@ -258,8 +262,7 @@
       var actions=hasCurrent?'<button type="button" class="billing-plan-locked" disabled>J\u00e1 existe uma assinatura</button>':
         '<label class="billing-email">E-mail para cobran\u00e7a<input type="email" data-payer-email="'+esc(p.id)+'" placeholder="voce@exemplo.com" required></label><div class="billing-plan-actions"><button type="button" class="p" data-checkout="'+esc(p.id)+'" data-period="MONTHLY">Assinar mensal</button>'+
         (p.annualPrice!=null?'<button type="button" class="billing-annual-button" data-checkout="'+esc(p.id)+'" data-period="ANNUAL">Assinar anual</button>':'')+'</div>';
-      return '<article class="billing-plan-card"><div class="billing-plan-badges"><span class="billing-plan-category">'+esc(p.category||"PLANO")+'</span>'+badges+'</div><h3>'+esc(p.name)+'</h3><p class="billing-plan-description">'+esc(p.description||"")+'</p><div class="billing-monthly-price"><b>'+money(monthlyAmount)+'</b><span>/m\u00eas</span></div>'+annualPrice+
-        '<ul class="billing-features">'+features+'</ul>'+actions+'</article>';
+      return '<article class="billing-plan-card"><div class="billing-plan-badges"><span class="billing-plan-category">'+esc(p.category||"PLANO")+'</span>'+badges+'</div><h3>'+esc(p.name)+'</h3><p class="billing-plan-description">'+esc(p.description||"")+'</p><div class="billing-monthly-price"><b>'+money(monthlyAmount)+'</b><span>/m\u00eas</span></div>'+annualPrice+'<ul class="billing-features">'+features+'</ul>'+actions+'</article>';
     }).join(""):'<div class="empty"><p>Nenhum plano dispon\u00edvel.</p></div>';
     $("billingPayments").innerHTML=billingData.payments.length?billingData.payments.map(function(p){return '<div class="admin-list-row"><b>'+money(Number(p.amount))+' &middot; '+esc(p.status)+'</b><span>'+esc(p.providerStatus||"")+(p.approvedAt?' &middot; '+new Date(p.approvedAt).toLocaleDateString("pt-BR"):"")+'</span></div>';}).join(""):'<p class="muted">Nenhum pagamento dispon\u00edvel.</p>';
   }

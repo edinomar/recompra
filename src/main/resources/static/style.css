@@ -562,7 +562,8 @@ textarea:focus {
 .fill {
   height: 100%;
   background: #62a58c;
-  border-radius: 99px
+  border-radius: 99px;
+  transition: width .25s ease
 }
 
 .red .fill {
@@ -857,3 +858,5 @@ textarea:focus {
 .auth-intro{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:22px}.auth-intro-copy{min-width:0}.auth-intro-copy .eyebrow{margin:0 0 9px}.auth-intro-copy h1{font-size:1.75rem;color:var(--ink)}.auth-intro-copy .auth-copy{margin:5px 0 0;color:var(--muted);font-size:.88rem}.auth-intro .auth-brand{flex:0 0 86px;width:86px;height:86px;margin:0;display:grid;place-items:center}.auth-intro .auth-brand img{width:100%;height:100%;max-width:none;object-fit:contain;object-position:center}.auth-intro+.auth-alert{margin-top:0}
 @media(max-width:420px){.auth-intro{gap:10px}.auth-intro .auth-brand{flex-basis:68px;width:68px;height:68px}.auth-intro-copy h1{font-size:1.55rem}.auth-intro-copy .auth-copy{font-size:.82rem}}
 .billing-current-title{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.billing-current-title h2{margin:0!important}.billing-current-title .billing-status{letter-spacing:0;text-transform:none}.billing-cancel-button{min-height:32px;padding:5px 8px;border-color:transparent;background:transparent;color:#8b7774;box-shadow:none;font-size:.72rem;font-weight:600}.billing-cancel-button:hover{border-color:transparent;background:var(--red-bg);color:var(--red)}
+.auth-landing-link{margin:9px 0 0;text-align:center;font-size:.75rem}.auth-landing-link a{color:var(--brand);font-weight:700;text-decoration:none}.auth-landing-link a:hover{text-decoration:underline}
+.auth-register-link{margin:12px 0 0;text-align:center;color:var(--muted);font-size:.75rem}.auth-register-link a{color:var(--brand);font-weight:700;text-decoration:none}.auth-register-link a:hover{text-decoration:underline}

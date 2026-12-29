@@ -2,6 +2,7 @@
   var params = new URLSearchParams(window.location.search);
   document.getElementById("loginError").hidden = !params.has("error");
   document.getElementById("logoutMessage").hidden = !params.has("logout");
+  document.getElementById("registeredMessage").hidden = !params.has("registered");
   fetch("/api/auth/csrf", { credentials: "same-origin" })
     .then(function (response) {
       if (!response.ok) throw new Error("Não foi possível preparar o login");
