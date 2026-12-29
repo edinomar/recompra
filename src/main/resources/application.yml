@@ -5,7 +5,7 @@ spring:
   application:
     name: recompra
   profiles:
-    default: dev
+    default: prod
     group:
       render:
         - prod
