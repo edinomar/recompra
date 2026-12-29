@@ -239,12 +239,13 @@
     var s=billingData.subscription;
     if(s&&s.status==="NONE")s=null;
     var statusClass=s?" billing-status-"+String(s.status||"").toLowerCase():"";
+    var statusLabels={ACTIVE:"Ativa",PENDING:"Aguardando pagamento",TRIAL:"Período de teste",OVERDUE:"Pagamento atrasado",SUSPENDED:"Suspensa",CANCELED:"Cancelada"};
     $("currentSubscription").innerHTML=s
-      ?'<div class="billing-current-content"><div><p class="eyebrow">ASSINATURA ATUAL</p><h2>'+esc(s.planName)+'</h2><p class="billing-current-detail">'+esc(s.billingPeriod==="ANNUAL"?"Plano anual":"Plano mensal")+' <span>&middot;</span> '+money(Number(s.amount))+'</p>'+
+      ?'<div class="billing-current-content"><div><p class="eyebrow">ASSINATURA ATUAL</p><div class="billing-current-title"><h2>'+esc(s.planName)+'</h2><span class="billing-status'+statusClass+'">'+esc(statusLabels[s.status]||s.status)+'</span></div><p class="billing-current-detail">'+esc(s.billingPeriod==="ANNUAL"?"Plano anual":"Plano mensal")+' <span>&middot;</span> '+money(Number(s.amount))+'</p>'+
         (s.trialEndsAt?'<p class="billing-current-detail">Teste at\u00e9 '+new Date(s.trialEndsAt).toLocaleDateString("pt-BR")+'</p>':'')+
-        (s.nextPaymentAt?'<p class="billing-current-detail">Pr\u00f3xima cobran\u00e7a em '+new Date(s.nextPaymentAt).toLocaleDateString("pt-BR")+'</p>':'')+'</div><div class="billing-current-actions"><span class="billing-status'+statusClass+'">'+esc(s.status)+'</span>'+
+        (s.nextPaymentAt?'<p class="billing-current-detail">Pr\u00f3xima cobran\u00e7a em '+new Date(s.nextPaymentAt).toLocaleDateString("pt-BR")+'</p>':'')+'</div><div class="billing-current-actions">'+
         (s.checkoutUrl&&s.status==="PENDING"?'<a class="btn p" href="'+esc(s.checkoutUrl)+'">Continuar pagamento</a>':'')+
-        (s.status!=="CANCELED"?'<button type="button" class="d" id="cancelSubscription">Cancelar assinatura</button>':'')+'</div></div>'
+        (s.status!=="CANCELED"?'<button type="button" class="billing-cancel-button" id="cancelSubscription">Cancelar assinatura</button>':'')+'</div></div>'
       :'<div class="billing-empty-current"><span class="billing-empty-icon" aria-hidden="true">&#10003;</span><div><p class="eyebrow">PRONTO PARA CRESCER?</p><h2>Escolha seu plano</h2><p>Selecione a op\u00e7\u00e3o que combina com o momento da sua farm\u00e1cia.</p></div></div>';
     $("billingPlans").innerHTML=billingData.plans.length?billingData.plans.map(function(p){
       var hasCurrent=s&&["PENDING","TRIAL","ACTIVE","OVERDUE","SUSPENDED"].indexOf(s.status)>=0;
