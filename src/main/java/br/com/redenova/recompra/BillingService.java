@@ -111,8 +111,19 @@ public class BillingService {
         }
     }
 
-    @Transactional(readOnly = true)
+    @Transactional
     public SubscriptionResponse current(String pharmacyId) {
+        BillingSubscription latest = subscriptions.findFirstByPharmacyIdOrderByCreatedAtDesc(pharmacyId).orElse(null);
+        // Webhooks can be delayed or missed. Reconcile a pending checkout with Mercado Pago
+        // when the account page is opened so its displayed status does not depend on delivery.
+        if (latest != null && "PENDING".equals(latest.status) && latest.providerSubscriptionId != null) {
+            try {
+                updateSubscription(mercadoPago.getSubscription(latest.providerSubscriptionId));
+            } catch (RuntimeException exception) {
+                log.warn("N\u00e3o foi poss\u00edvel sincronizar assinatura pendente. subscriptionId={} errorType={}",
+                    latest.id, exception.getClass().getSimpleName());
+            }
+        }
         return subscriptions.findFirstByPharmacyIdOrderByCreatedAtDesc(pharmacyId)
             .map(s -> new SubscriptionResponse(s.id, s.status, s.billingPeriod, s.amount, s.payerEmail,
                 s.nextPaymentAt, s.trialEndsAt, s.currentPeriodEndsAt, s.checkoutUrl,
@@ -243,9 +254,13 @@ public class BillingService {
             subscription.nextPaymentAt = instant(recurring.path("next_payment_date").asText(null));
             boolean hasTrial = plans.findById(subscription.planId).map(plan -> plan.trialDays > 0).orElse(false);
             if (hasTrial) subscription.trialEndsAt = subscription.nextPaymentAt;
-            if ("authorized".equalsIgnoreCase(status) && hasTrial && subscription.trialEndsAt != null
-                && subscription.trialEndsAt.isAfter(Instant.now()) && "PENDING".equals(subscription.status)) {
-                subscription.status = "TRIAL";
+            if ("authorized".equalsIgnoreCase(status) && "PENDING".equals(subscription.status)) {
+                if (hasTrial && subscription.trialEndsAt != null && subscription.trialEndsAt.isAfter(Instant.now())) {
+                    subscription.status = "TRIAL";
+                } else {
+                    subscription.status = "ACTIVE";
+                    if (subscription.nextPaymentAt != null) subscription.currentPeriodEndsAt = subscription.nextPaymentAt;
+                }
             }
             if (!oldStatus.equals(subscription.status)) recordStatus(subscription, oldStatus, subscription.status, "Atualização recebida do Mercado Pago");
         });
