@@ -34,6 +34,13 @@ public class BillingController {
         return billing.paymentHistory(tenant(user));
     }
 
+    @PostMapping("/billing/confirm-payment")
+    public ResponseEntity<Void> confirmPayment(@AuthenticationPrincipal AuthenticatedUser user,
+                                                @RequestParam("paymentId") String paymentId) {
+        billing.confirmReturnedPayment(tenant(user), paymentId);
+        return ResponseEntity.noContent().build();
+    }
+
     @PostMapping("/billing/subscription")
     public BillingService.CheckoutResponse start(@AuthenticationPrincipal AuthenticatedUser user,
                                                  @Valid @RequestBody BillingService.CheckoutRequest request) {

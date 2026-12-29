@@ -140,6 +140,24 @@ public class BillingService {
     }
 
     @Transactional
+    public void confirmReturnedPayment(String pharmacyId, String paymentId) {
+        if (paymentId == null || paymentId.isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Pagamento inv\u00e1lido");
+        }
+        JsonNode payment = mercadoPago.getPayment(paymentId);
+        String reference = text(payment, "external_reference");
+        String normalizedReference = reference != null && reference.matches("(?i)[0-9a-f]{32}")
+            ? reference.substring(0, 8) + "-" + reference.substring(8, 12) + "-"
+                + reference.substring(12, 16) + "-" + reference.substring(16, 20) + "-" + reference.substring(20)
+            : reference;
+        BillingSubscription subscription = subscriptions.findByExternalReference(reference)
+            .or(() -> subscriptions.findById(normalizedReference))
+            .filter(candidate -> pharmacyId.equals(candidate.pharmacyId))
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Assinatura do pagamento n\u00e3o encontrada"));
+        updatePayment(payment, subscription.providerSubscriptionId);
+    }
+
+    @Transactional
     public void cancel(String pharmacyId) {
         BillingSubscription subscription = subscriptions.findFirstByPharmacyIdAndStatusInOrderByCreatedAtDesc(pharmacyId, CURRENT_STATUSES)
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Assinatura não encontrada"));

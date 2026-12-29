@@ -220,9 +220,19 @@
   $("pharmacyUserCancelEdit").addEventListener("click",cancelPharmacyUserEdit);
 
   function loadBilling(){
-    Promise.all([api("GET","/api/billing/plans"),api("GET","/api/billing/subscription"),api("GET","/api/billing/payments")])
-      .then(function(values){billingData={plans:values[0]||[],subscription:values[1],payments:values[2]||[]};renderBilling();})
-      .catch(function(){billingNotice("Não foi possível carregar os dados da assinatura.",true);});
+    function loadData(){
+      Promise.all([api("GET","/api/billing/plans"),api("GET","/api/billing/subscription"),api("GET","/api/billing/payments")])
+        .then(function(values){billingData={plans:values[0]||[],subscription:values[1],payments:values[2]||[]};renderBilling();})
+        .catch(function(){billingNotice("N\u00e3o foi poss\u00edvel carregar os dados da assinatura.",true);});
+    }
+    var params=new URLSearchParams(window.location.search);
+    var paymentId=params.get("payment_id")||params.get("collection_id");
+    if(params.get("billing")==="return"&&paymentId){
+      api("POST","/api/billing/confirm-payment?paymentId="+encodeURIComponent(paymentId),{})
+        .then(function(){params.delete("payment_id");params.delete("collection_id");params.delete("billing");
+          var query=params.toString();window.history.replaceState({},"",window.location.pathname+(query?"?"+query:"")+window.location.hash);loadData();})
+        .catch(function(error){billingNotice("O Mercado Pago retornou o pagamento, mas n\u00e3o foi poss\u00edvel vincul\u00e1-lo \u00e0 assinatura: "+error.message,true);loadData();});
+    }else loadData();
   }
   function billingNotice(text,error){var el=$("billingMessage");el.textContent=text;el.className="admin-alert"+(error?" error":"");el.hidden=false;}
   function renderBilling(){
