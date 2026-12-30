@@ -157,6 +157,9 @@
   }
 
   function render(){
+    var tabs=$("tabHome").parentElement;
+    var visibleTabCount=tabs.querySelectorAll("button[data-tab]:not([hidden])").length;
+    tabs.style.setProperty("--tab-count",visibleTabCount);
     $("tabHome").setAttribute("aria-selected",tab==="home");
     $("tabMeds").setAttribute("aria-selected",tab==="meds");
     $("tabClients").setAttribute("aria-selected",tab==="clients");
