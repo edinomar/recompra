@@ -9,6 +9,7 @@ public interface UserAccountRepository extends JpaRepository<UserAccount, String
     Optional<UserAccount> findByIdAndPharmacyId(String id, String pharmacyId);
     boolean existsByRole(String role);
     boolean existsByEmailIgnoreCase(String email);
+    long countByPharmacyIdAndRoleAndEnabledTrue(String pharmacyId, String role);
     List<UserAccount> findAllByOrderByFullNameAsc();
     List<UserAccount> findAllByPharmacyIdOrderByFullNameAsc(String pharmacyId);
 }

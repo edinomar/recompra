@@ -5,7 +5,7 @@ spring:
   application:
     name: recompra
   profiles:
-    default: prod
+    default: dev
     group:
       render:
         - prod
@@ -73,6 +73,10 @@ recompra:
     webhook-secret: ${MP_WEBHOOK_SECRET:}
     base-url: ${MP_BASE_URL:https://api.mercadopago.com}
   app-base-url: ${APP_BASE_URL:http://localhost:8080}
+  mail:
+    api-key: ${BREVO_API_KEY:}
+    from: ${MAIL_FROM:}
+    from-name: ${MAIL_FROM_NAME:RedeNova}
   billing:
     allow-unsubscribed: ${BILLING_ALLOW_UNSUBSCRIBED:true}
     grace-days: ${BILLING_GRACE_DAYS:7}

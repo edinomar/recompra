@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="icon" type="image/x-icon" href="/img/favicon.ico">
+  <link rel="stylesheet" href="/style.css">
+  <title>Redefinir senha | RedeNova</title>
+</head>
+<body class="auth-page">
+  <main class="auth-card" style="margin-left: 0px;">
+    <p class="eyebrow">ACESSO AO SISTEMA</p>
+    <h1 id="pageTitle">Redefinir senha</h1>
+    <p class="auth-copy" id="pageCopy">Informe seu e-mail e enviaremos um link para redefinir a senha.</p>
+    <div class="auth-alert" id="actionMessage" role="status" hidden></div>
+    <form id="resetRequestForm">
+      <label for="email">E-mail</label>
+      <input id="email" name="email" type="email" maxlength="254" autocomplete="email" required>
+      <button class="p auth-submit" id="requestButton" type="submit">Enviar link</button>
+    </form>
+    <form id="resetConfirmForm" hidden>
+      <label for="password">Nova senha <small>(mínimo de 12 caracteres)</small></label>
+      <input id="password" name="password" type="password" minlength="12" maxlength="72" autocomplete="new-password" required>
+      <label for="passwordConfirm">Confirme a nova senha</label>
+      <input id="passwordConfirm" name="passwordConfirm" type="password" minlength="12" maxlength="72" autocomplete="new-password" required>
+      <button class="p auth-submit" id="confirmButton" type="submit">Salvar nova senha</button>
+    </form>
+    <p class="auth-landing-link"><a href="/login.html">Voltar para entrar</a></p>
+  </main>
+  <script src="/redefinir-senha.js"></script>
+</body>
+</html>

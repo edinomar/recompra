@@ -53,6 +53,13 @@ public class BillingController {
         return ResponseEntity.noContent().build();
     }
 
+    @PostMapping("/billing/mock-payment")
+    public ResponseEntity<Void> simulatePayment(@AuthenticationPrincipal AuthenticatedUser user,
+                                                 @Valid @RequestBody MockPaymentRequest request) {
+        billing.simulatePayment(tenant(user), request.subscriptionId(), request.approved());
+        return ResponseEntity.noContent().build();
+    }
+
     @PostMapping("/webhooks/mercadopago")
     public void webhook(@RequestHeader(value = "x-signature", required = false) String signature,
                         @RequestHeader(value = "x-request-id", required = false) String requestId,
@@ -65,4 +72,6 @@ public class BillingController {
         if (user == null || user.pharmacyId() == null) throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Conta sem estabelecimento associado");
         return user.pharmacyId();
     }
+
+    public record MockPaymentRequest(@jakarta.validation.constraints.NotBlank String subscriptionId, boolean approved) {}
 }

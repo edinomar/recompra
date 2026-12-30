@@ -22,7 +22,7 @@
     </div>
     <div class="auth-alert" id="loginError" role="alert" hidden>E-mail ou senha inválidos. Tente novamente.</div>
     <div class="auth-alert success" id="logoutMessage" role="status" hidden>Sua sessão foi encerrada.</div>
-    <div class="auth-alert success" id="registeredMessage" role="status" hidden>Conta criada. Entre com seu e-mail e senha para continuar.</div>
+    <div class="auth-alert success" id="registeredMessage" role="status" hidden>Conta criada. Confirme seu e-mail pelo link enviado antes de entrar.</div>
     <form action="/login" method="post" id="loginForm">
       <input type="hidden" name="_csrf" id="csrfToken">
       <label for="email">E-mail</label>
@@ -32,7 +32,7 @@
       <button class="p auth-submit" id="loginButton" type="submit" disabled>Entrar</button>
     </form>
     <p class="auth-register-link">Ainda n&atilde;o tem cadastro? <a href="/cadastro.html">Criar conta</a></p>
-    <p class="auth-help">Precisa redefinir a senha? Solicite ajuda ao administrador da sua farmácia.</p>
+    <p class="auth-help">Esqueceu a senha? <a href="/redefinir-senha.html">Redefina por e-mail</a>.</p>
     <p class="auth-landing-link"><a href="/landing.html">Conheça o sistema e os planos</a></p>
   </main>
   <script src="login.js"></script>

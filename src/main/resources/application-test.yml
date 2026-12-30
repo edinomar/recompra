@@ -21,6 +21,7 @@ recompra:
   database-label: "${DB_NAME_TEST_LABEL:recompra_test (PostgreSQL isolado)}"
   app-base-url: ${APP_BASE_URL_TEST:http://localhost:8081}
   billing:
+    provider: ${BILLING_PROVIDER:mock}
     allow-unsubscribed: true
   reminder:
     cron: ${REMINDER_CRON_TEST:-}

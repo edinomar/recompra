@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="icon" type="image/x-icon" href="/img/favicon.ico">
+  <link rel="stylesheet" href="/style.css">
+  <title>Checkout local | RedeNova</title>
+</head>
+<body class="auth-page">
+  <main class="auth-card">
+    <p class="eyebrow">MODO DE DESENVOLVIMENTO</p>
+    <h1>Simular pagamento</h1>
+    <p class="auth-copy">Esta tela só aparece nos ambientes dev e test. Nenhuma cobrança real será criada.</p>
+    <div class="auth-alert" id="simulationMessage" role="status" hidden></div>
+    <button class="p auth-submit" id="approvePayment" type="button">Simular pagamento aprovado</button>
+    <button class="auth-submit" id="rejectPayment" type="button">Simular pagamento recusado</button>
+    <p class="auth-landing-link"><a href="/">Voltar ao sistema</a></p>
+  </main>
+  <script src="/billing-simulacao.js"></script>
+</body>
+</html>

@@ -27,12 +27,14 @@ public class BillingService {
     private final MercadoPagoClient mercadoPago;
     private final MercadoPagoWebhookVerifier verifier;
     private final String appBaseUrl;
+    private final String billingProvider;
 
     public BillingService(BillingPlanRepository plans, BillingSubscriptionRepository subscriptions,
                           BillingPaymentRepository payments, BillingWebhookEventRepository events,
                           BillingSubscriptionHistoryRepository history,
                           MercadoPagoClient mercadoPago, MercadoPagoWebhookVerifier verifier,
-                          @Value("${recompra.app-base-url:http://localhost:8080}") String appBaseUrl) {
+                          @Value("${recompra.app-base-url:http://localhost:8080}") String appBaseUrl,
+                          @Value("${recompra.billing.provider:mercadopago}") String billingProvider) {
         this.plans = plans;
         this.subscriptions = subscriptions;
         this.payments = payments;
@@ -41,6 +43,7 @@ public class BillingService {
         this.mercadoPago = mercadoPago;
         this.verifier = verifier;
         this.appBaseUrl = appBaseUrl.replaceAll("/$", "");
+        this.billingProvider = billingProvider;
     }
 
     @Transactional
@@ -79,6 +82,14 @@ public class BillingService {
         log.info("Checkout recorrente iniciado. pharmacyId={} subscriptionId={} planId={} billingPeriod={}",
             pharmacyId, subscription.id, plan.id, subscription.billingPeriod);
 
+        if ("mock".equalsIgnoreCase(billingProvider)) {
+            subscription.checkoutUrl = appBaseUrl + "/billing-simulacao.html?subscriptionId=" + subscription.id;
+            subscriptions.save(subscription);
+            log.info("Checkout local simulado criado. pharmacyId={} subscriptionId={} planId={}",
+                pharmacyId, subscription.id, plan.id);
+            return new CheckoutResponse(subscription.id, subscription.status, subscription.checkoutUrl);
+        }
+
         Map<String, Object> recurring = new HashMap<>();
         recurring.put("frequency", frequency);
         recurring.put("frequency_type", "months");
@@ -116,7 +127,7 @@ public class BillingService {
         BillingSubscription latest = subscriptions.findFirstByPharmacyIdOrderByCreatedAtDesc(pharmacyId).orElse(null);
         // Webhooks can be delayed or missed. Reconcile a pending checkout with Mercado Pago
         // when the account page is opened so its displayed status does not depend on delivery.
-        if (latest != null && "PENDING".equals(latest.status) && latest.providerSubscriptionId != null) {
+        if (!"mock".equalsIgnoreCase(billingProvider) && latest != null && "PENDING".equals(latest.status) && latest.providerSubscriptionId != null) {
             try {
                 updateSubscription(mercadoPago.getSubscription(latest.providerSubscriptionId));
             } catch (RuntimeException exception) {
@@ -178,6 +189,50 @@ public class BillingService {
             log.info("Assinatura cancelada no provedor. pharmacyId={} subscriptionId={} providerSubscriptionId={}",
                 pharmacyId, subscription.id, subscription.providerSubscriptionId);
         }
+    }
+
+    @Transactional
+    public void simulatePayment(String pharmacyId, String subscriptionId, boolean approved) {
+        if (!"mock".equalsIgnoreCase(billingProvider)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Simulacao de pagamento indisponivel");
+        }
+        BillingSubscription subscription = subscriptions.findById(subscriptionId)
+            .filter(candidate -> pharmacyId.equals(candidate.pharmacyId))
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Assinatura nao encontrada"));
+        if (!"PENDING".equals(subscription.status)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Esta assinatura nao aguarda pagamento");
+        }
+        String oldStatus = subscription.status;
+        Instant now = Instant.now();
+        BillingPayment payment = new BillingPayment();
+        payment.subscriptionId = subscription.id;
+        payment.providerPaymentId = "mock_" + UUID.randomUUID();
+        payment.providerStatus = approved ? "approved" : "rejected";
+        payment.status = approved ? "APPROVED" : "REJECTED";
+        payment.amount = subscription.amount;
+        payment.feeAmount = BigDecimal.ZERO;
+        payment.netAmount = approved ? subscription.amount : BigDecimal.ZERO;
+        payment.approvedAt = approved ? now : null;
+        payments.save(payment);
+        if (approved) {
+            boolean hasTrial = plans.findById(subscription.planId).map(plan -> plan.trialDays > 0).orElse(false);
+            if (hasTrial) {
+                subscription.status = "TRIAL";
+                subscription.trialEndsAt = now.plusSeconds(plans.findById(subscription.planId).orElseThrow().trialDays * 86400L);
+                subscription.nextPaymentAt = subscription.trialEndsAt;
+            } else {
+                subscription.status = "ACTIVE";
+                subscription.currentPeriodEndsAt = "ANNUAL".equals(subscription.billingPeriod)
+                    ? now.atZone(java.time.ZoneOffset.UTC).plusYears(1).toInstant()
+                    : now.atZone(java.time.ZoneOffset.UTC).plusMonths(1).toInstant();
+                subscription.nextPaymentAt = subscription.currentPeriodEndsAt;
+            }
+        } else {
+            subscription.status = "OVERDUE";
+        }
+        recordStatus(subscription, oldStatus, subscription.status,
+            approved ? "Pagamento aprovado na simulacao local" : "Pagamento recusado na simulacao local");
+        log.info("Pagamento simulado. pharmacyId={} subscriptionId={} approved={}", pharmacyId, subscription.id, approved);
     }
 
     @Transactional

@@ -41,7 +41,11 @@
           var data = null;
           try { data = body ? JSON.parse(body) : null; } catch (ignore) {}
           if (!response.ok) throw new Error(data && (data.detail || data.message) || "Não foi possível criar a conta.");
-          window.location.assign("/login.html?registered=1");
+          form.reset();
+          form.hidden = true;
+          showMessage("Conta criada. Enviamos um link para confirmar seu e-mail antes do primeiro acesso.", true);
+          button.disabled = true;
+          window.setTimeout(function () { window.location.assign("/login.html?registered=1"); }, 4000);
         });
       })
       .catch(function (error) {

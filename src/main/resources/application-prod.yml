@@ -24,6 +24,7 @@ recompra:
   database-label: "${DB_DISPLAY_NAME:PostgreSQL configured by DB_URL}"
   app-base-url: ${APP_BASE_URL:https://recompra-rcpw.onrender.com}
   billing:
+    provider: mercadopago
     allow-unsubscribed: ${BILLING_ALLOW_UNSUBSCRIBED:false}
   whatsapp:
     provider: ${WHATSAPP_PROVIDER:cloud}

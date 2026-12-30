@@ -24,12 +24,14 @@ public class PublicRegistrationController {
     private final PharmacyRepository pharmacies;
     private final UserAccountRepository users;
     private final PasswordEncoder passwords;
+    private final AccountEmailService accountEmail;
 
     public PublicRegistrationController(PharmacyRepository pharmacies, UserAccountRepository users,
-                                        PasswordEncoder passwords) {
+                                        PasswordEncoder passwords, AccountEmailService accountEmail) {
         this.pharmacies = pharmacies;
         this.users = users;
         this.passwords = passwords;
+        this.accountEmail = accountEmail;
     }
 
     @PostMapping
@@ -50,11 +52,20 @@ public class PublicRegistrationController {
         user.fullName = request.name().trim();
         user.passwordHash = passwords.encode(request.password());
         user.role = "PHARMACY_ADMIN";
+        user.enabled = false;
         user.pharmacyId = pharmacy.id;
         users.save(user);
+        accountEmail.sendVerification(user);
 
         log.info("Cadastro p\u00fablico conclu\u00eddo. userId={} pharmacyId={}", user.id, pharmacy.id);
-        return new RegistrationResponse("Conta criada. Entre para continuar.");
+        return new RegistrationResponse("Conta criada. Enviamos um link para confirmar seu e-mail antes do primeiro acesso.");
+    }
+
+    @PostMapping("/verify")
+    @Transactional
+    public RegistrationResponse verify(@RequestBody TokenRequest request) {
+        accountEmail.verifyEmail(request.token());
+        return new RegistrationResponse("E-mail confirmado. Agora voce pode entrar na sua conta.");
     }
 
     public record RegistrationRequest(@NotBlank @Size(max = 160) String pharmacyName,
@@ -62,4 +73,5 @@ public class PublicRegistrationController {
                                       @Email @NotBlank @Size(max = 254) String email,
                                       @NotBlank @Size(min = 12, max = 72) String password) {}
     public record RegistrationResponse(String message) {}
+    public record TokenRequest(@NotBlank String token) {}
 }

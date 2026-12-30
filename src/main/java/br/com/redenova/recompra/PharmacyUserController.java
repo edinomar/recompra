@@ -9,10 +9,12 @@ import java.util.Locale;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -85,6 +87,24 @@ public class PharmacyUserController {
         log.info("Usuario da farmacia atualizado. userId={} pharmacyId={} role={} enabled={}",
             saved.id, saved.pharmacyId, saved.role, saved.enabled);
         return toResponse(saved);
+    }
+
+    @DeleteMapping("/{id}")
+    @Transactional
+    public ResponseEntity<Void> delete(@PathVariable String id,
+                                       @AuthenticationPrincipal AuthenticatedUser admin) {
+        UserAccount user = users.findByIdAndPharmacyId(id, admin.pharmacyId())
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Usuario nao encontrado nesta farmacia"));
+        if (user.id.equals(admin.id())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Nao e possivel excluir a propria conta");
+        }
+        if (user.enabled && "PHARMACY_ADMIN".equals(user.role)
+                && users.countByPharmacyIdAndRoleAndEnabledTrue(admin.pharmacyId(), "PHARMACY_ADMIN") <= 1) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Nao e possivel excluir o ultimo administrador ativo da farmacia");
+        }
+        users.delete(user);
+        log.info("Usuario da farmacia excluido. userId={} pharmacyId={} byUserId={}", user.id, user.pharmacyId, admin.id());
+        return ResponseEntity.noContent().build();
     }
 
     private void validateRole(String role) {

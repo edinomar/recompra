@@ -21,6 +21,7 @@ recompra:
   database-label: "${DB_NAME:recompra} (PostgreSQL local)"
   app-base-url: ${APP_BASE_URL:http://localhost:8080}
   billing:
+    provider: ${BILLING_PROVIDER:mock}
     allow-unsubscribed: ${BILLING_ALLOW_UNSUBSCRIBED:true}
   whatsapp:
     provider: ${WHATSAPP_PROVIDER:log}

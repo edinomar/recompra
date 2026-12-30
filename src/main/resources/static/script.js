@@ -176,7 +176,8 @@
   }
   function renderPharmacyUsers(){
     $("pharmacyUserList").innerHTML=pharmacyUsers.length?pharmacyUsers.map(function(user){
-      return '<div class="admin-list-row"><b>'+esc(user.name)+'</b><span>'+esc(user.email)+'</span><small>'+pharmacyRoleLabel(user.role)+' &middot; '+(user.enabled?"Ativo":"Desativado")+'</small><div class="admin-row-actions"><button type="button" data-edit-pharmacy-user="'+esc(user.id)+'">Editar</button></div></div>';
+      var deleteButton=user.id===currentUserId?"":'<button type="button" class="danger-button" data-delete-pharmacy-user="'+esc(user.id)+'">Excluir</button>';
+      return '<div class="admin-list-row"><b>'+esc(user.name)+'</b><span>'+esc(user.email)+'</span><small>'+pharmacyRoleLabel(user.role)+' &middot; '+(user.enabled?"Ativo":"Desativado")+'</small><div class="admin-row-actions"><button type="button" data-edit-pharmacy-user="'+esc(user.id)+'">Editar</button>'+deleteButton+'</div></div>';
     }).join(""):'<p class="muted">Nenhum usu\u00e1rio cadastrado nesta farm\u00e1cia.</p>';
   }
   function loadPharmacyUsers(){
@@ -200,6 +201,17 @@
     $("pharmacyUserCancelEdit").hidden=true;
   }
   $("pharmacyUserList").addEventListener("click",function(event){
+    var deleteButton=event.target.closest("button[data-delete-pharmacy-user]");
+    if(deleteButton){
+      var userToDelete=pharmacyUsers.filter(function(item){return item.id===deleteButton.getAttribute("data-delete-pharmacy-user");})[0];
+      if(!userToDelete||!window.confirm("Deseja excluir permanentemente o usuário "+userToDelete.name+"?"))return;
+      api("DELETE","/api/pharmacy/users/"+userToDelete.id).then(function(){
+        if(editingPharmacyUserId===userToDelete.id)cancelPharmacyUserEdit();
+        pharmacyUserNotice("Usuário excluído.");
+        return loadPharmacyUsers();
+      }).catch(function(error){pharmacyUserNotice("Não foi possível excluir o usuário: "+error.message,true);});
+      return;
+    }
     var button=event.target.closest("button[data-edit-pharmacy-user]");
     if(!button)return;
     var user=pharmacyUsers.filter(function(item){return item.id===button.getAttribute("data-edit-pharmacy-user");})[0];
